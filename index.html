@@ -135,8 +135,8 @@
   <!-- ===== 4. LEARN TAB: word library (search, filters, word cards) ===== -->
   <section id="v-learn" hidden>
     <h1 class="sec">Words by part of speech</h1>
-    <p class="muted">Pick a section, then a class to open its page.</p>
-    <div id="lv-chips" class="plist" role="group" aria-label="Section"></div>
+    <p class="muted">Pick a topic to open its path of classes.</p>
+    <div id="lv-chips" class="ptiles" role="group" aria-label="Section"></div>
     <div id="cl-chips" hidden role="group" aria-label="Class"></div>
     <div id="grid" class="grid"></div>
   </section>
@@ -148,9 +148,9 @@
     <div class="chips" role="group" aria-label="Verb activity">
       <button class="chip on" data-vt="learn">Learn</button><button class="chip" data-vt="flash">Flashcards</button><button class="chip" data-vt="quiz">Quiz</button>
     </div>
-    <div id="vlv-chips" class="plist" role="group" aria-label="Verb level"></div>
+    <div id="vlv-chips" class="ptiles" role="group" aria-label="Verb level"></div>
     <div id="vcl-chips" hidden role="group" aria-label="Verb class"></div>
-    <p id="vb-empty" class="empty">Pick a level, then a class to open its page.</p>
+    <p id="vb-empty" class="empty">Pick a level to open its path of classes.</p>
     <div id="vb-learn">
       <p class="muted">A verb changes its form to show <b>when</b> something happens: now (present), before (past) or later (future).<span class="pp-note" hidden> The past participle is the form used after have or has.</span></p>
       <div id="vb-grid" class="grid"></div>
@@ -166,6 +166,7 @@
       <div class="row">
         <button class="btn" id="vf-prev">Previous</button><button class="btn" id="vf-say-v">Listen verb</button><button class="btn" id="vf-say">Listen sentence</button><button class="btn" id="vf-loop">Loop ×5</button><button class="btn" id="vf-shuffle">Shuffle</button><button class="btn" id="vf-next">Next</button>
       </div>
+      <div class="row"><button class="btn coral" id="vf-practice">Need practice</button><button class="btn green" id="vf-known">I know it</button></div>
     </div>
     <div id="vb-quiz" hidden>
       <div id="vq-setup" class="panel"><h2>Verb quiz</h2><p>Read the verb, then pick its English meaning. The sentence gives you a clue. You get feedback after every answer.</p><button class="btn green" id="vq-start">Start quiz</button></div>
@@ -182,6 +183,35 @@
   </section>
 
   <!-- ===== 4c. CLASS PAGE: one class on its own page (opens from Learn and Verbs) ===== -->
+  <!-- ===== PATH PAGE: a colorful path of classes for one topic ===== -->
+  <section id="v-path" hidden>
+    <div class="ppwrap">
+      <div class="pphead">
+        <button class="btn" id="pp-back">← Back</button>
+        <div class="ppmascot" title="Your streak">
+          <svg viewBox="0 0 80 80" role="img" aria-label="Mascot">
+            <ellipse cx="40" cy="70" rx="22" ry="5" fill="rgba(0,0,0,.28)"/>
+            <path d="M15 32 L22 6 L38 22 Z" fill="var(--pc)"/><path d="M65 32 L58 6 L42 22 Z" fill="var(--pc)"/>
+            <path d="M21 26 L24 14 L32 22 Z" fill="#fff" opacity=".55"/><path d="M59 26 L56 14 L48 22 Z" fill="#fff" opacity=".55"/>
+            <circle cx="40" cy="44" r="27" fill="var(--pc)"/><circle cx="40" cy="48" r="21" fill="#fff"/>
+            <circle cx="31" cy="44" r="4.5" fill="#1b2340"/><circle cx="49" cy="44" r="4.5" fill="#1b2340"/>
+            <circle cx="32.6" cy="42.4" r="1.5" fill="#fff"/><circle cx="50.6" cy="42.4" r="1.5" fill="#fff"/>
+            <path d="M34 53 Q40 59 46 53" fill="none" stroke="#1b2340" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="25" cy="52" r="3.2" fill="#fb7185" opacity=".6"/><circle cx="55" cy="52" r="3.2" fill="#fb7185" opacity=".6"/>
+          </svg>
+          <span class="ppbadge" id="pp-streak">0 days</span>
+        </div>
+      </div>
+      <div class="ppban">
+        <p class="pp-crumb" id="pp-crumb"></p>
+        <h1 id="pp-title"></h1>
+        <p id="pp-sub"></p>
+        <div class="ppbar"><i id="pp-bar"></i></div>
+      </div>
+      <ol class="ppath" id="pp-list"></ol>
+    </div>
+  </section>
+
   <section id="v-class" hidden>
     <button class="btn" id="cp-back">← Back to list</button>
     <p class="muted cp-crumb" id="cp-crumb"></p>

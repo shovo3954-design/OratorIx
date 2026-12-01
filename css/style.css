@@ -238,6 +238,59 @@ section.cm .plist,#v-flash.cm>h1.sec,#v-verbs.cm>h1.sec{display:none}
 .heard{min-height:1.6em;margin:10px 0;color:var(--green);font-weight:700}
 #sp-input{flex:1}
 
+
+/* ===== P. PATH PAGE: colorful topic tiles and the winding path of classes ===== */
+.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin:0 0 18px}
+.ptile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:18px 18px 20px;border:0;border-radius:22px;cursor:pointer;color:#fff;background:linear-gradient(145deg,var(--pc),color-mix(in srgb,var(--pc) 60%,#000));box-shadow:0 6px 0 color-mix(in srgb,var(--pc) 45%,#000),0 14px 26px rgba(0,0,0,.28);transition:transform .15s,box-shadow .15s}
+.ptile:hover{transform:translateY(-3px)}
+.ptile:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--pc) 45%,#000)}
+.pt-ic{font-size:2.4rem;line-height:1;margin-bottom:4px}
+.ptile strong{font-size:1.3rem}
+.ptile small{opacity:.92}
+.pt-bar{display:block;width:100%;height:9px;border-radius:99px;background:rgba(0,0,0,.28);overflow:hidden;margin-top:10px}
+.pt-bar b{display:block;height:100%;background:#fff;border-radius:99px;transition:width .9s ease}
+
+#v-path{--pc:#0d9488;--pg:rgba(13,148,136,.3);--k:1}
+.ppwrap{max-width:560px;margin:0 auto}
+.pphead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ppmascot{position:relative;width:88px;height:88px;margin-bottom:8px}
+.ppmascot svg{width:100%;height:100%;animation:ppbob 3.2s ease-in-out infinite}
+.ppbadge{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:#e11d48;color:#fff;font-weight:800;font-size:.9rem;padding:2px 14px;border-radius:99px;border:3px solid var(--bg);white-space:nowrap;box-shadow:0 3px 0 #9f1239}
+.ppban{border-radius:24px;padding:20px 22px 22px;color:#fff;background:linear-gradient(145deg,var(--pc),color-mix(in srgb,var(--pc) 55%,#000));box-shadow:0 7px 0 color-mix(in srgb,var(--pc) 45%,#000)}
+.ppban h1{font-size:clamp(1.7rem,5vw,2.3rem);margin:2px 0 4px}
+.ppban p{margin:0;color:rgba(255,255,255,.88)}
+.ppbar{height:11px;border-radius:99px;background:rgba(0,0,0,.28);overflow:hidden;margin-top:12px}
+.ppbar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width 1s ease}
+.ppath{list-style:none;margin:30px 0 48px;padding:34px 0 10px;display:flex;flex-direction:column;align-items:center;gap:30px;background:radial-gradient(ellipse at 50% 0,var(--pg),transparent 65%)}
+.pnode{position:relative;display:flex;flex-direction:column;align-items:center;transform:translateX(calc(var(--dx) * var(--k)));animation:pppop .55s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i) * 80ms)}
+.pbtn{position:relative;width:88px;height:88px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;font-size:2.3rem;line-height:1;color:#fff;background:var(--pc);box-shadow:0 9px 0 color-mix(in srgb,var(--pc) 50%,#000),0 16px 24px rgba(0,0,0,.25);transition:transform .12s,box-shadow .12s}
+.pbtn:hover{transform:translateY(-2px)}
+.pbtn:active{transform:translateY(7px);box-shadow:0 2px 0 color-mix(in srgb,var(--pc) 50%,#000)}
+.pnode.done .pbtn{background:#22c55e;box-shadow:0 9px 0 #15803d,0 16px 24px rgba(0,0,0,.25)}
+.pnode.done .pbtn:active{box-shadow:0 2px 0 #15803d}
+.pnode.locked .pbtn{background:#3a4560;color:#8b97b5;box-shadow:0 9px 0 #262e44;cursor:not-allowed}
+.pnode.locked .pe{opacity:.9}
+.pstar{position:absolute;top:-8px;right:-8px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#facc15;color:#92400e;font-size:1.15rem;box-shadow:0 3px 0 #ca8a04}
+.pring{position:absolute;inset:-13px;width:calc(100% + 26px);height:calc(100% + 26px);transform:rotate(-90deg);pointer-events:none}
+.pring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.pring .t{stroke:rgba(255,255,255,.16)}
+.pring .p{stroke:#22c55e;transition:stroke-dasharray .9s ease}
+.pnode.current .pbtn{animation:pppulse 2.2s ease-in-out infinite}
+.pbub{position:absolute;top:-38px;padding:3px 14px;border-radius:12px;background:#fff;color:var(--pc);font-weight:800;font-size:.85rem;box-shadow:0 3px 0 rgba(0,0,0,.25);animation:ppbub 1.6s ease-in-out infinite}
+.pbub::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+.plabel{margin-top:18px;text-align:center;max-width:190px;line-height:1.25}
+.plabel b{display:block}
+.plabel span{display:block;font-size:.85rem;color:var(--muted)}
+.plabel small{display:block;font-size:.78rem;color:var(--muted);opacity:.85}
+.pnode.shake .pbtn{animation:ppshake .4s}
+@keyframes pppop{from{opacity:0;transform:translateX(calc(var(--dx) * var(--k))) scale(.4)}to{opacity:1;transform:translateX(calc(var(--dx) * var(--k))) scale(1)}}
+@keyframes pppulse{0%,100%{box-shadow:0 9px 0 color-mix(in srgb,var(--pc) 50%,#000),0 0 0 0 var(--pg)}50%{box-shadow:0 9px 0 color-mix(in srgb,var(--pc) 50%,#000),0 0 0 14px transparent}}
+@keyframes ppbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes ppbub{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes ppshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(max-width:560px){#v-path{--k:.72}.pbtn{width:76px;height:76px;font-size:2rem}.pphead{margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){.pnode,.pnode.current .pbtn,.ppmascot svg,.pbub,.pnode.shake .pbtn{animation:none!important}}
+
 /* ===== 16. POP-UP MESSAGE ===== */
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:#0b1020;font-weight:700;padding:8px 18px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}

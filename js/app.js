@@ -10,16 +10,17 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 /* ===== 2. LANGUAGE AND SAVING (each language has its own words and progress) ===== */
 const DEFAULTS = { en: DEFAULT_WORDS, ko: DEFAULT_KO };
 let lang = load("vocabvibe_lang", "en"); if (!DEFAULTS[lang]) lang = "en";
-let words, prog;
+let words, prog, vmarks = {}; // vmarks: "I know it" marks of verb cards, saved with the word marks (keys start with vm:)
 const sfx = () => lang === "en" ? "" : "_" + lang; // English keeps the old keys, so saved words stay
 function loadLang() { // words come from data.js; only marks and progress come from the browser
   words = structuredClone(DEFAULTS[lang]);
   const st = load(SKEY + sfx(), null) || Object.fromEntries((load(KEY + sfx(), []) || []).map(o => [o.id, o.status])); // first run: reuse old marks
   words.forEach(w => w.status = st[w.id] || "new");
+  vmarks = Object.fromEntries(Object.entries(st).filter(([k]) => k.startsWith("vm:")));
   prog = load(PKEY + sfx(), { best: 0, streak: 0, last: "" });
 }
 function save() { // saves only marks and progress, never the words
-  localStorage.setItem(SKEY + sfx(), JSON.stringify(Object.fromEntries(words.filter(w => w.status !== "new").map(w => [w.id, w.status]))));
+  localStorage.setItem(SKEY + sfx(), JSON.stringify({ ...Object.fromEntries(words.filter(w => w.status !== "new").map(w => [w.id, w.status])), ...vmarks }));
   localStorage.setItem(PKEY + sfx(), JSON.stringify(prog)); stats();
   window.dispatchEvent(new Event("oratorix:changed")); // auth.js saves your progress to your account when you are signed in
 }
@@ -74,14 +75,15 @@ async function loopWord(w, btn, opt) { // opt = { term, def, n } lets verbs use 
 function show(v, keep) { // keep = true: stay inside a class page (used by "New quiz" style buttons)
   stopLoop(); if (!keep) leaveAllCM();
   if (v === "home") renderHome();
-  ["home", "learn", "verbs", "flash", "quiz", "game", "speak", "class", "profile"].forEach(n => $("#v-" + n).hidden = n !== v);
+  ["home", "learn", "verbs", "flash", "quiz", "game", "speak", "class", "path", "profile"].forEach(n => $("#v-" + n).hidden = n !== v);
   if (v === "profile" && window.renderProfile) window.renderProfile();
-  const hl = v === "class" ? CP.from : v === "profile" ? "" : v; // on a class page the tab you came from stays lit
+  const hl = v === "class" ? CP.from : v === "path" ? PATH.back : v === "profile" ? "" : v; // on a class page the tab you came from stays lit
   document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === hl));
   ddBtn.classList.toggle("on", PRACTISE.includes(hl)); setDD(false);
   scrollTo(0, 0);
   if (v === "flash") buildDeck();
   if (v === "verbs") showVT(VT);
+  if (v === "learn") renderLearn(); // progress on the topic tiles stays up to date
   if (v === "speak") { $("#sp-setup").hidden = false; $("#sp-play").hidden = true; $("#sp-end").hidden = true; }
   if (v === "game") { $("#gm-setup").hidden = false; $("#gm-play").hidden = true; $("#gm-end").hidden = true; }
   if (v === "quiz") { $("#qz-setup").hidden = false; $("#qz-play").hidden = true; $("#qz-end").hidden = true; }
@@ -175,7 +177,7 @@ const wordCardHTML = w => `
       <div class="acts" data-id="${w.id}"><button data-a="say">Listen</button><button data-a="ex">Listen sentence</button><button data-a="loop">Loop ×10</button></div>
     </article>`;
 function renderLearn() { // the Learn tab is now only the picker; each class opens its own page (see CLASS PAGE below)
-  $("#grid").innerHTML = '<p class="empty">Pick a section, then a class to open its page.</p>';
+  renderSecTiles(); $("#grid").innerHTML = "";
 }
 $("#grid").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -200,8 +202,9 @@ function renderClassPage() {
   $("#cp-note").hidden = !verb;
   $("#cp-grid").innerHTML = list.length ? list.map(verb ? verbCardHTML : wordCardHTML).join("") : `<p class="empty">No ${verb ? "verbs" : "words"} in this class yet.</p>`;
 }
-function openClass(kind, group, cls) {
+function openClass(kind, group, cls, viaPath) {
   Object.assign(CP, { kind, group, cls: +cls, from: kind === "verb" ? "verbs" : "learn" });
+  $("#cp-back").textContent = viaPath ? "← Back to path" : "← Back to list";
   try { history.pushState({ cls: 1, kind, group, n: +cls }, ""); } catch (e) {} // lets the browser Back button close the page
   renderClassPage(); show("class"); $("#cp-back").focus({ preventScroll: true });
 }
@@ -209,11 +212,13 @@ $("#cp-back").onclick = () => { if (history.state && history.state.cls) history.
 window.addEventListener("popstate", e => {
   const s = e.state;
   if (s && s.cls) { Object.assign(CP, { kind: s.kind, group: s.group, cls: s.n, from: s.kind === "verb" ? "verbs" : "learn" }); renderClassPage(); show("class"); }
+  else if (s && s.path) { Object.assign(PATH, { kind: s.kind, group: s.group, back: s.back }); renderPath(); show("path"); }
   else if (s && s.profile) show("profile");
   else if (s && s.cm) applyCM(s.cm, s.group, s.n);
   else if (CM) show(CM);
   else if (!$("#v-profile").hidden) show(PROF_FROM);
   else if (!$("#v-class").hidden) show(CP.from);
+  else if (!$("#v-path").hidden) show(PATH.back);
 });
 $("#cp-grid").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -290,8 +295,10 @@ function drawCard() {
 }
 const step = d => { di = (di + d + deck.length) % deck.length; drawCard(); };
 function rate(s) {
-  deck[di].status = s; save(); touch(); renderLearn();
-  toast(s === "known" ? "Marked as known" : "We'll practise this one again");
+  const w = deck[di], was = classDone("word", sec(w), cl(w));
+  w.status = s; save(); touch(); renderLearn();
+  const nowDone = !was && classDone("word", sec(w), cl(w));
+  toast(nowDone ? `⭐ Class ${cl(w)} complete! The next class is unlocked.` : s === "known" ? "Marked as known" : "We'll practise this one again");
   if (di === deck.length - 1) toast("You reached the end of the deck"); step(1);
 }
 $("#card").onclick = () => $("#card").classList.toggle("flipped");
@@ -501,15 +508,10 @@ const className = n => (typeof VERB_CLASS_NAMES !== "undefined" && VERB_CLASS_NA
 function renderVChips() {
   const nums = [...new Set(allVerbs().filter(v => v.level === VLV).map(v => v.cls || 1))].sort((a, b) => a - b);
   if (!nums.includes(+VCL)) VCL = "";
-  $("#vlv-chips").innerHTML = pickerHTML(["Beginner", "Intermediate", "Advanced"], VLV, nums, VCL, className, "No verbs in this level yet.", "vlv");
+  $("#vlv-chips").innerHTML = verbLevelTiles();
   $("#vcl-chips").innerHTML = ""; $("#vcl-chips").hidden = true; // classes open inside the level list
 }
-$("#vlv-chips").onclick = e => {
-  const c = e.target.closest("[data-cls]");
-  if (c) { enterCM("verbs", VLV, c.dataset.cls); return; } // a class opens its own page
-  const b = e.target.closest("[data-vlv]"); if (!b) return;
-  VLV = VLV === b.dataset.vlv ? "" : b.dataset.vlv; VCL = ""; showVT(VT); keepFocus("#vlv-chips", `[data-vlv="${b.dataset.vlv}"]`);
-};
+$("#vlv-chips").onclick = e => { const b = e.target.closest("[data-vlv]"); if (b) openPath("verb", b.dataset.vlv); }; // a level opens its path page
 
 function showVT(v) { // switch between the three small tabs
   VT = v;
@@ -542,7 +544,7 @@ function drawVF() {
   stopLoop();
   const { v, t } = vdeck[vi], card = $("#vf-card"), was = card.classList.contains("flipped");
   card.classList.remove("flipped");
-  $("#vf-count").textContent = `Card ${vi + 1} of ${vdeck.length}`;
+  $("#vf-count").textContent = `Card ${vi + 1} of ${vdeck.length}` + (vmarks[vmKey(vdeck[vi].v, vdeck[vi].t)] === "known" ? " · Known ✓" : vmarks[vmKey(vdeck[vi].v, vdeck[vi].t)] === "practice" ? " · Need practice" : "");
   $("#vf-tense").textContent = TLABEL[t]; $("#vf-term").textContent = v.base; $("#vf-pron").textContent = vpron(v); $("#vf-meaning").textContent = v.meaning;
   clearTimeout(drawVF.t);
   const back = () => { $("#vf-label").textContent = TLABEL[t]; $("#vf-form").textContent = v[t]; $("#vf-ex").textContent = fillS(v.ex[t]) + (v.ex[t][2] ? ` (${v.ex[t][2]})` : ""); };
@@ -601,6 +603,98 @@ $("#vq-next").onclick = () => {
 };
 $("#vq-start").onclick = startVQ; $("#vq-again").onclick = startVQ;
 $("#vq-fb").onclick = e => { const b = e.target.closest("[data-vsay]"); if (!b) return; const { v, t } = VQ.qs[VQ.i]; say(b.dataset.vsay === "verb" ? v.base : fillS(v.ex[t])); }; // Listen buttons in the feedback box
+
+/* ===== 5d. PATH PAGE: a colorful path of classes (one round button per class) ===== */
+const PATH = { kind: "word", group: "", back: "learn" };
+const PATHCOL = { "Mixed vocabulary": "#0d9488", Noun: "#2563eb", Pronoun: "#7c3aed", Adjective: "#ea580c", Adverb: "#db2777", Preposition: "#0891b2", Conjunction: "#ca8a04", Interjection: "#dc2626", Phrase: "#4f46e5", Number: "#65a30d", Beginner: "#f0604f", Intermediate: "#9333ea", Advanced: "#0284c7" };
+const PATHICON = { "Mixed vocabulary": "🌈", Noun: "🏷️", Pronoun: "👤", Adjective: "🎨", Adverb: "🚀", Preposition: "🔗", Conjunction: "🧩", Interjection: "💥", Phrase: "💬", Number: "🔢", Beginner: "🌱", Intermediate: "🌿", Advanced: "🌳" };
+// the emoji inside a class button comes from the class name (edit the words here to change an emoji)
+const EMOJI_RULES = [[/emergenc/i, "🚨"], [/greeting|goodbye/i, "👋"], [/polite|apolog/i, "🙏"], [/respons|conversation|talk|listen/i, "💬"], [/think|know/i, "🧠"], [/office|public/i, "🏛️"], [/people|family/i, "👪"], [/body|health/i, "🩺"], [/cloth|accessor|wear/i, "👕"], [/food|dining|cook|drink/i, "🍜"], [/difficult|quality|condition|compar|situation/i, "⚖️"], [/shop|money|buy|price/i, "🛍️"], [/weather|sense/i, "🌦️"], [/media|tech/i, "📱"], [/transport/i, "🚌"], [/fruit|vegetable/i, "🍎"], [/nature|landscape/i, "🌳"], [/kitchen|table/i, "🍽️"], [/interrog|indefinite|question/i, "❓"], [/school|study|work|occupation/i, "🎒"], [/time|day parts|frequency|order/i, "⏰"], [/travel|meeting/i, "✈️"], [/place|home|world/i, "🏠"], [/direction|location|position|manner|connection/i, "🧭"], [/size|amount|weight|speed|distance|quantity|degree/i, "📏"], [/taste|look/i, "😋"], [/character/i, "🙂"], [/feel|love|emotion/i, "💖"], [/particle|grammar/i, "🔗"], [/pronoun/i, "👤"], [/number|sino|native/i, "🔢"], [/\bsports?\b|life/i, "⚽"], [/animal/i, "🦁"], [/thing|object|item|around/i, "📦"], [/daily|activit|action/i, "☀️"], [/opposite|adjective/i, "↔️"], [/start|basic/i, "🌱"]];
+const EMOJI_FALLBACK = ["⭐", "🎯", "🧩", "🌟", "🎈", "🍀", "🔮", "🎲"];
+const classEmoji = (name, n) => { for (const [re, e] of EMOJI_RULES) if (re.test(name || "")) return e; return EMOJI_FALLBACK[(n - 1) % EMOJI_FALLBACK.length]; };
+const hexGlow = (hex, a) => { const v = parseInt(hex.slice(1), 16); return `rgba(${v >> 16},${(v >> 8) & 255},${v & 255},${a})`; };
+const vmKey = (v, t) => "vm:" + v.id + ":" + t; // key of a verb card mark (verb + tense)
+const verbClassName = (g, n) => (typeof VERB_CLASS_NAMES !== "undefined" && VERB_CLASS_NAMES[lang]?.[g]?.[n]) || "";
+function classInfo(kind, g, n) { // how many words (or verb cards) of a class are known
+  if (kind === "verb") {
+    const vs = allVerbs().filter(v => v.level === g && (v.cls || 1) === n), total = vs.length * TENSES.length;
+    const known = vs.reduce((a, v) => a + TENSES.filter(t => vmarks[vmKey(v, t)] === "known").length, 0);
+    return { total, known, done: total > 0 && known === total };
+  }
+  const ws = words.filter(w => sec(w) === g && cl(w) === n), known = ws.filter(w => w.status === "known").length;
+  return { total: ws.length, known, done: ws.length > 0 && known === ws.length };
+}
+const classDone = (kind, g, n) => classInfo(kind, g, n).done;
+function pathClasses(kind, g) { // every class of a topic with its state: done, current (open) or locked
+  const nums = [...new Set(kind === "verb" ? allVerbs().filter(v => v.level === g).map(v => v.cls || 1) : words.filter(w => sec(w) === g).map(cl))].sort((a, b) => a - b);
+  let prev = null, prevDone = true;
+  return nums.map(n => {
+    const info = classInfo(kind, g, n), state = info.done ? "done" : prevDone ? "current" : "locked";
+    const o = { n, ...info, state, prev, name: kind === "verb" ? verbClassName(g, n) : wordClassName(g, n) };
+    prev = n; prevDone = info.done; return o;
+  });
+}
+const tileHTML = (attr, key, name, icon, color, sub, pct) => `<button class="ptile" ${attr}="${esc(key)}" style="--pc:${color}"><span class="pt-ic" aria-hidden="true">${icon}</span><strong>${esc(name)}</strong><small>${esc(sub)}</small><i class="pt-bar"><b style="width:${pct}%"></b></i></button>`;
+function renderSecTiles() { // big colorful tiles on the Learn page
+  $("#lv-chips").innerHTML = SECTIONS.filter(x => x !== "Number" || lang === "ko").map(x => {
+    const ws = words.filter(w => sec(w) === x); if (!ws.length) return "";
+    const k = ws.filter(w => w.status === "known").length, c = new Set(ws.map(cl)).size;
+    return tileHTML("data-sec", x, x, PATHICON[x], PATHCOL[x], `${c} ${c === 1 ? "class" : "classes"} · ${k}/${ws.length} known`, Math.round(k / ws.length * 100));
+  }).join("");
+}
+PL.render = renderSecTiles; // the old section list is replaced by the tiles
+$("#lv-chips").onclick = e => { const b = e.target.closest("[data-sec]"); if (b) openPath("word", b.dataset.sec); };
+function verbLevelTiles() { // big colorful tiles on the Verbs page
+  return ["Beginner", "Intermediate", "Advanced"].map(l => {
+    const vs = allVerbs().filter(v => v.level === l); if (!vs.length) return "";
+    const known = vs.reduce((a, v) => a + TENSES.filter(t => vmarks[vmKey(v, t)] === "known").length, 0), cards = vs.length * TENSES.length, c = new Set(vs.map(v => v.cls || 1)).size;
+    return tileHTML("data-vlv", l, l, PATHICON[l], PATHCOL[l], `${c} classes · ${vs.length} verbs`, Math.round(known / cards * 100));
+  }).join("");
+}
+const PATH_DX = [0, 46, 74, 46, 0, -46, -74, -46]; // sideways steps that make the path wind
+const LOCK_SVG = '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z" fill="currentColor"/></svg>';
+function renderPath() {
+  const verb = PATH.kind === "verb", g = PATH.group, col = PATHCOL[g] || "#0d9488", list = pathClasses(PATH.kind, g), page = $("#v-path");
+  page.style.setProperty("--pc", col); page.style.setProperty("--pg", hexGlow(col, 0.3));
+  const done = list.filter(c => c.state === "done").length, tw = list.reduce((a, c) => a + c.total, 0), tk = list.reduce((a, c) => a + c.known, 0);
+  $("#pp-crumb").textContent = verb ? "Verbs" : "Learn";
+  $("#pp-title").textContent = (PATHICON[g] || "") + " " + (verb ? g + " verbs" : g);
+  $("#pp-sub").textContent = `${done} of ${list.length} classes done · ${tk} of ${tw} ${verb ? "cards" : "words"} known`;
+  $("#pp-bar").style.width = (tw ? tk / tw * 100 : 0) + "%";
+  const days = prog.streak || 0; $("#pp-streak").textContent = lang === "ko" ? `${days}일` : `${days} ${days === 1 ? "day" : "days"}`;
+  $("#pp-list").innerHTML = list.length ? list.map((c, i) => {
+    const pct = c.total ? Math.round(c.known / c.total * 100) : 0, label = `Class ${c.n}${c.name ? ". " + c.name : ""}`;
+    const status = c.state === "done" ? "done" : c.state === "current" ? pct + "% known" : "locked";
+    return `<li class="pnode ${c.state}" style="--dx:${PATH_DX[i % 8]}px;--i:${i}">
+      ${c.state === "current" ? `<span class="pbub">${c.known ? "Continue" : "Start"}</span>` : ""}
+      <button class="pbtn" data-n="${c.n}" data-prev="${c.prev ?? ""}" aria-label="${esc(label)}, ${status}">
+        ${c.state === "current" ? `<svg class="pring" viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46" pathLength="100"/><circle class="p" cx="50" cy="50" r="46" pathLength="100" style="stroke-dasharray:${pct} 100"/></svg>` : ""}
+        ${c.state === "locked" ? `<span class="pe lock">${LOCK_SVG}</span>` : `<span class="pe" aria-hidden="true">${classEmoji(c.name, c.n)}</span>`}
+        ${c.state === "done" ? '<span class="pstar" aria-hidden="true">★</span>' : ""}
+      </button>
+      <div class="plabel"><b>Class ${c.n}</b>${c.name ? `<span>${esc(c.name)}</span>` : ""}<small>${c.known}/${c.total} known</small></div></li>`;
+  }).join("") : `<li class="empty">No ${verb ? "verbs" : "words"} here yet.</li>`;
+}
+$("#pp-list").onclick = e => {
+  const b = e.target.closest(".pbtn"); if (!b) return; const li = b.closest(".pnode"), n = +b.dataset.n;
+  if (li.classList.contains("locked")) { toast(`Finish Class ${b.dataset.prev} first`); li.classList.remove("shake"); void li.offsetWidth; li.classList.add("shake"); return; }
+  if (PATH.kind === "verb") enterCM("verbs", PATH.group, n); else openClass("word", PATH.group, n, true);
+};
+$("#pp-back").onclick = () => { if (history.state && history.state.path) history.back(); else show(PATH.back); };
+function openPath(kind, group) {
+  PATH.kind = kind; PATH.group = group;
+  PATH.back = ["home", "learn", "verbs"].find(n => !$("#v-" + n).hidden) || (kind === "verb" ? "verbs" : "learn");
+  try { history.pushState({ path: 1, kind, group, back: PATH.back }, ""); } catch (e) {} // lets the browser Back button return
+  renderPath(); show("path"); $("#pp-back").focus({ preventScroll: true });
+}
+/* verb flashcards: I know it / Need practice (a verb class is done when all its verb cards are known) */
+function rateV(st) {
+  const { v, t } = vdeck[vi], g = v.level, n = v.cls || 1, was = classDone("verb", g, n);
+  vmarks[vmKey(v, t)] = st; save(); touch();
+  toast(!was && classDone("verb", g, n) ? `⭐ Class ${n} complete! The next class is unlocked.` : st === "known" ? "Marked as known" : "We'll practise this one again");
+  vi = (vi + 1) % vdeck.length; drawVF();
+}
+$("#vf-known").onclick = () => rateV("known"); $("#vf-practice").onclick = () => rateV("practice");
 
 /* ===== 8. HEADER SEARCH AND WORD POP-UP ===== */
 const norm = s => String(s || "").toLowerCase();
@@ -732,7 +826,7 @@ function renderExplore() {
 $("#hx-explore-body").onclick = e => {
   const b = e.target.closest(".hxc"); if (!b) return;
   if (b.dataset.verbs) { show("verbs"); scrollTo(0, 0); return; }
-  PL.sec = b.dataset.sec; PL.cls = ""; PL.render(); renderLearn(); show("learn"); scrollTo(0, 0); // opens the Learn list with this section already open
+  openPath("word", b.dataset.sec); // opens the colorful path page of this topic
 };
 
 /* --- daily challenge: 5 questions, the same set all day for each language --- */
@@ -816,8 +910,8 @@ function setLang(l) {
   stopLoop();
   lang = l; localStorage.setItem("vocabvibe_lang", JSON.stringify(l)); loadLang(); TENSES = lang === "en" ? TENSES_EN : TENSES_KO; document.body.dataset.lang = lang; /* the home page changes colors and layout with the language */ document.querySelectorAll(".pp-note").forEach(e => e.hidden = lang !== "en"); $("#lang").value = l; document.querySelectorAll(".dlang").forEach(b => b.classList.toggle("on", b.dataset.lang === l));
   PL.sec = PL.cls = PF.sec = PF.cls = PQ.sec = PQ.cls = PG.sec = PG.cls = PS.sec = PS.cls = ""; VLV = ""; VCL = ""; gs.value = ""; gr.hidden = true; renderPickers(); renderLearn(); stats(); renderWotd();
-  const cur = ["home", "learn", "verbs", "flash", "quiz", "game", "speak", "class", "profile"].find(n => !$("#v-" + n).hidden) || "home";
-  show(cur === "class" ? CP.from : cur);
+  const cur = ["home", "learn", "verbs", "flash", "quiz", "game", "speak", "class", "path", "profile"].find(n => !$("#v-" + n).hidden) || "home";
+  show(cur === "class" ? CP.from : cur === "path" ? PATH.back : cur);
 }
 $("#lang").onchange = e => setLang(e.target.value);
 try { history.replaceState({ base: 1 }, ""); } catch (e) {}
