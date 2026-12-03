@@ -87,6 +87,7 @@ function show(v, keep) { // keep = true: stay inside a class page (used by "New 
   if (v === "speak") { $("#sp-setup").hidden = false; $("#sp-play").hidden = true; $("#sp-end").hidden = true; }
   if (v === "game") { $("#gm-setup").hidden = false; $("#gm-play").hidden = true; $("#gm-end").hidden = true; }
   if (v === "quiz") { $("#qz-setup").hidden = false; $("#qz-play").hidden = true; $("#qz-end").hidden = true; }
+  renderNext();
 }
 document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => show(b.dataset.view));
 
@@ -199,7 +200,7 @@ function renderClassPage() {
   $("#cp-crumb").textContent = (verb ? "Verbs · " : "") + CP.group;
   $("#cp-title").innerHTML = clsLabel(n, nm);
   $("#cp-count").textContent = list.length + (verb ? (list.length === 1 ? " verb" : " verbs") : (list.length === 1 ? " word" : " words"));
-  $("#cp-note").hidden = !verb;
+  $("#cp-note").hidden = !verb; $("#cp-tabs").hidden = verb; // Words | Flashcards tabs are for word classes
   $("#cp-grid").innerHTML = list.length ? list.map(verb ? verbCardHTML : wordCardHTML).join("") : `<p class="empty">No ${verb ? "verbs" : "words"} in this class yet.</p>`;
 }
 function openClass(kind, group, cls, viaPath) {
@@ -258,6 +259,7 @@ function applyCM(v, group, cls) {
   el.querySelector(".cbar").hidden = false;
   if (verbs) showVT(VT);
   scrollTo(0, 0); el.querySelector(".cb-back").focus({ preventScroll: true });
+  renderNext();
 }
 function enterCM(v, group, cls) {
   try { history.pushState({ cm: v, group, n: +cls }, ""); } catch (e) {}
@@ -295,10 +297,9 @@ function drawCard() {
 }
 const step = d => { di = (di + d + deck.length) % deck.length; drawCard(); };
 function rate(s) {
-  const w = deck[di], was = classDone("word", sec(w), cl(w));
-  w.status = s; save(); touch(); renderLearn();
-  const nowDone = !was && classDone("word", sec(w), cl(w));
-  toast(nowDone ? `⭐ Class ${cl(w)} complete! The next class is unlocked.` : s === "known" ? "Marked as known" : "We'll practise this one again");
+  const w = deck[di], g = sec(w), n = cl(w), before = classStatus("word", g, n);
+  w.status = s; save(); touch(); renderLearn(); renderNext();
+  toast(classMsg("word", g, n, before, s));
   if (di === deck.length - 1) toast("You reached the end of the deck"); step(1);
 }
 $("#card").onclick = () => $("#card").classList.toggle("flipped");
@@ -625,14 +626,19 @@ function classInfo(kind, g, n) { // how many words (or verb cards) of a class ar
   return { total: ws.length, known, done: ws.length > 0 && known === ws.length };
 }
 const classDone = (kind, g, n) => classInfo(kind, g, n).done;
-function pathClasses(kind, g) { // every class of a topic with its state: done, current (open) or locked
+const UNLOCK_AT = 0.7; // the next class opens when this share of a class is known (the star needs 100%)
+const needMore = info => Math.max(0, Math.ceil(info.total * UNLOCK_AT) - info.known); // words (or cards) still needed to open the next class
+const classStatus = (kind, g, n) => { const i = classInfo(kind, g, n); return { done: i.done, open: i.total > 0 && needMore(i) === 0 }; };
+function pathClasses(kind, g) { // every class of a topic with its state: done, current, open or locked
   const nums = [...new Set(kind === "verb" ? allVerbs().filter(v => v.level === g).map(v => v.cls || 1) : words.filter(w => sec(w) === g).map(cl))].sort((a, b) => a - b);
-  let prev = null, prevDone = true;
-  return nums.map(n => {
-    const info = classInfo(kind, g, n), state = info.done ? "done" : prevDone ? "current" : "locked";
-    const o = { n, ...info, state, prev, name: kind === "verb" ? verbClassName(g, n) : wordClassName(g, n) };
-    prev = n; prevDone = info.done; return o;
+  let prev = null, prevOpens = true, prevNeed = 0;
+  const out = nums.map(n => {
+    const info = classInfo(kind, g, n), need = needMore(info), state = info.done ? "done" : prevOpens ? "open" : "locked";
+    const o = { n, ...info, state, prev, prevNeed, need, name: kind === "verb" ? verbClassName(g, n) : wordClassName(g, n) };
+    prev = n; prevNeed = need; prevOpens = info.total > 0 && need === 0; return o;
   });
+  const first = out.find(c => c.state === "open"); if (first) first.state = "current"; // the first open class gets the Start / Continue bubble
+  return out;
 }
 const tileHTML = (attr, key, name, icon, color, sub, pct) => `<button class="ptile" ${attr}="${esc(key)}" style="--pc:${color}"><span class="pt-ic" aria-hidden="true">${icon}</span><strong>${esc(name)}</strong><small>${esc(sub)}</small><i class="pt-bar"><b style="width:${pct}%"></b></i></button>`;
 function renderSecTiles() { // big colorful tiles on the Learn page
@@ -664,11 +670,11 @@ function renderPath() {
   const days = prog.streak || 0; $("#pp-streak").textContent = lang === "ko" ? `${days}일` : `${days} ${days === 1 ? "day" : "days"}`;
   $("#pp-list").innerHTML = list.length ? list.map((c, i) => {
     const pct = c.total ? Math.round(c.known / c.total * 100) : 0, label = `Class ${c.n}${c.name ? ". " + c.name : ""}`;
-    const status = c.state === "done" ? "done" : c.state === "current" ? pct + "% known" : "locked";
+    const status = c.state === "done" ? "done" : c.state === "locked" ? "locked" : pct + "% known";
     return `<li class="pnode ${c.state}" style="--dx:${PATH_DX[i % 8]}px;--i:${i}">
       ${c.state === "current" ? `<span class="pbub">${c.known ? "Continue" : "Start"}</span>` : ""}
-      <button class="pbtn" data-n="${c.n}" data-prev="${c.prev ?? ""}" aria-label="${esc(label)}, ${status}">
-        ${c.state === "current" ? `<svg class="pring" viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46" pathLength="100"/><circle class="p" cx="50" cy="50" r="46" pathLength="100" style="stroke-dasharray:${pct} 100"/></svg>` : ""}
+      <button class="pbtn" data-n="${c.n}" data-prev="${c.prev ?? ""}" data-need="${c.prevNeed ?? 0}" aria-label="${esc(label)}, ${status}">
+        ${c.state === "current" || (c.state === "open" && c.known) ? `<svg class="pring" viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46" pathLength="100"/><circle class="p" cx="50" cy="50" r="46" pathLength="100" style="stroke-dasharray:${pct} 100"/></svg>` : ""}
         ${c.state === "locked" ? `<span class="pe lock">${LOCK_SVG}</span>` : `<span class="pe" aria-hidden="true">${classEmoji(c.name, c.n)}</span>`}
         ${c.state === "done" ? '<span class="pstar" aria-hidden="true">★</span>' : ""}
       </button>
@@ -677,7 +683,7 @@ function renderPath() {
 }
 $("#pp-list").onclick = e => {
   const b = e.target.closest(".pbtn"); if (!b) return; const li = b.closest(".pnode"), n = +b.dataset.n;
-  if (li.classList.contains("locked")) { toast(`Finish Class ${b.dataset.prev} first`); li.classList.remove("shake"); void li.offsetWidth; li.classList.add("shake"); return; }
+  if (li.classList.contains("locked")) { toast(`Know ${b.dataset.need} more ${PATH.kind === "verb" ? "cards" : "words"} in Class ${b.dataset.prev} to unlock this class`); li.classList.remove("shake"); void li.offsetWidth; li.classList.add("shake"); return; }
   if (PATH.kind === "verb") enterCM("verbs", PATH.group, n); else openClass("word", PATH.group, n, true);
 };
 $("#pp-back").onclick = () => { if (history.state && history.state.path) history.back(); else show(PATH.back); };
@@ -689,12 +695,57 @@ function openPath(kind, group) {
 }
 /* verb flashcards: I know it / Need practice (a verb class is done when all its verb cards are known) */
 function rateV(st) {
-  const { v, t } = vdeck[vi], g = v.level, n = v.cls || 1, was = classDone("verb", g, n);
-  vmarks[vmKey(v, t)] = st; save(); touch();
-  toast(!was && classDone("verb", g, n) ? `⭐ Class ${n} complete! The next class is unlocked.` : st === "known" ? "Marked as known" : "We'll practise this one again");
+  const { v, t } = vdeck[vi], g = v.level, n = v.cls || 1, before = classStatus("verb", g, n);
+  vmarks[vmKey(v, t)] = st; save(); touch(); renderNext();
+  toast(classMsg("verb", g, n, before, st));
   vi = (vi + 1) % vdeck.length; drawVF();
 }
 $("#vf-known").onclick = () => rateV("known"); $("#vf-practice").onclick = () => rateV("practice");
+
+/* ===== 5e. NEXT CLASS button (bottom of every class page) and the Words | Flashcards tabs ===== */
+function classMsg(kind, g, n, before, st) { // what the little message says after you mark a card
+  const a = classStatus(kind, g, n);
+  if (!before.done && a.done) return `⭐ Class ${n} complete!`;
+  if (!before.open && a.open) return "🔓 The next class is unlocked! Keep going for the star.";
+  return st === "known" ? "Marked as known" : "We'll practise this one again";
+}
+function currentClassCtx() { // which class page is open right now
+  if (CM === "verbs") return { kind: "verb", group: VLV, n: +VCL };
+  if (CM) { const P = CMP[CM](); return { kind: "word", group: P.sec, n: +P.cls }; }
+  if (!$("#v-class").hidden) return { kind: CP.kind, group: CP.group, n: +CP.cls };
+  return null;
+}
+function renderNext() {
+  const boxes = { class: "#v-class", flash: "#v-flash", quiz: "#v-quiz", game: "#v-game", speak: "#v-speak", verbs: "#v-verbs" };
+  document.querySelectorAll(".nextcls").forEach(b => { b.hidden = true; });
+  const ctx = currentClassCtx(); if (!ctx || !ctx.group) return;
+  const box = document.querySelector(boxes[CM || "class"] + " .nextcls"); if (!box) return;
+  const list = pathClasses(ctx.kind, ctx.group), i = list.findIndex(c => c.n === ctx.n); if (i < 0) return;
+  const cur = list[i], nx = list[i + 1], unit = ctx.kind === "verb" ? "cards" : "words";
+  if (!nx) box.innerHTML = `<div class="nc-box"><p class="muted">${cur.done ? "🎉 Topic finished!" : "This is the last class of this topic."}</p><button class="btn green nc-btn" data-nc="path">Back to the path</button></div>`;
+  else {
+    const locked = nx.state === "locked", label = `Class ${nx.n}${nx.name ? " · " + esc(nx.name) : ""}`;
+    box.innerHTML = `<div class="nc-box${locked ? " locked" : ""}"><p class="muted">${locked ? `Know ${cur.need} more ${unit} in this class to unlock the next one.` : "Ready for the next class?"}</p><button class="btn green nc-btn" data-nc="next"${locked ? " disabled" : ""}>Next class: ${label} →</button></div>`;
+  }
+  box.hidden = false;
+}
+function goNext() { // opens the next class in the same kind of page (the Back button still returns to the path)
+  const ctx = currentClassCtx(); if (!ctx) return;
+  const list = pathClasses(ctx.kind, ctx.group), nx = list[list.findIndex(c => c.n === ctx.n) + 1];
+  if (!nx || nx.state === "locked") return;
+  if (CM) { try { history.replaceState({ cm: CM, group: ctx.group, n: nx.n }, ""); } catch (e) {} applyCM(CM, ctx.group, nx.n); }
+  else { try { history.replaceState({ cls: 1, kind: ctx.kind, group: ctx.group, n: nx.n }, ""); } catch (e) {} Object.assign(CP, { cls: nx.n }); renderClassPage(); show("class"); }
+}
+document.querySelectorAll(".nextcls").forEach(box => box.onclick = e => {
+  const b = e.target.closest("[data-nc]"); if (!b || b.disabled) return; const ctx = currentClassCtx();
+  if (b.dataset.nc === "path") { if (ctx) openPath(ctx.kind, ctx.group); } else goNext();
+});
+function switchClassTab(tab) { // Words <-> Flashcards of the same class
+  const ctx = currentClassCtx(); if (!ctx || ctx.kind !== "word") return;
+  if (tab === "flash" && CM !== "flash") { try { history.replaceState({ cm: "flash", group: ctx.group, n: ctx.n }, ""); } catch (e) {} applyCM("flash", ctx.group, ctx.n); }
+  if (tab === "words" && CM) { try { history.replaceState({ cls: 1, kind: "word", group: ctx.group, n: ctx.n }, ""); } catch (e) {} Object.assign(CP, { kind: "word", group: ctx.group, cls: ctx.n, from: "learn" }); renderClassPage(); show("class"); }
+}
+document.querySelectorAll(".ctabs").forEach(box => box.onclick = e => { const b = e.target.closest("[data-ct]"); if (b) switchClassTab(b.dataset.ct); });
 
 /* ===== 8. HEADER SEARCH AND WORD POP-UP ===== */
 const norm = s => String(s || "").toLowerCase();

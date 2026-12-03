@@ -180,6 +180,7 @@
       </div>
       <div id="vq-end" class="panel" hidden><h2>Quiz finished</h2><p class="big" id="vq-score"></p><button class="btn green" id="vq-again">New quiz</button></div>
     </div>
+    <div class="nextcls" hidden></div>
   </section>
 
   <!-- ===== 4c. CLASS PAGE: one class on its own page (opens from Learn and Verbs) ===== -->
@@ -216,14 +217,16 @@
     <button class="btn" id="cp-back">← Back to list</button>
     <p class="muted cp-crumb" id="cp-crumb"></p>
     <h1 class="cp-title" id="cp-title"></h1>
+    <div class="chips ctabs" id="cp-tabs" role="tablist" aria-label="Class view"><button class="chip on" data-ct="words" role="tab" aria-selected="true">Words</button><button class="chip" data-ct="flash" role="tab" aria-selected="false">Flashcards</button></div>
     <p class="muted" id="cp-count"></p>
     <p class="muted" id="cp-note" hidden>A verb changes its form to show <b>when</b> something happens: now (present), before (past) or later (future).<span class="pp-note" hidden> The past participle is the form used after have or has.</span></p>
     <div id="cp-grid" class="grid"></div>
+    <div class="nextcls" hidden></div>
   </section>
 
   <!-- ===== 5. FLASHCARDS TAB ===== -->
   <section id="v-flash" hidden>
-    <div class="cbar" hidden><button class="btn cb-back">← Back to list</button><p class="muted cb-crumb"></p><h1 class="cb-title"></h1></div>
+    <div class="cbar" hidden><button class="btn cb-back">← Back to list</button><p class="muted cb-crumb"></p><h1 class="cb-title"></h1><div class="chips ctabs" role="tablist" aria-label="Class view"><button class="chip" data-ct="words" role="tab" aria-selected="false">Words</button><button class="chip on" data-ct="flash" role="tab" aria-selected="true">Flashcards</button></div></div>
     <h1 class="sec">Flashcards</h1>
     <div id="fc-secs" class="plist" role="group" aria-label="Section"></div>
     <div id="fc-cls" hidden role="group" aria-label="Class"></div>
@@ -253,6 +256,7 @@
         <button class="btn green" id="fc-known">I know it</button>
       </div>
     </div>
+    <div class="nextcls" hidden></div>
   </section>
 
   <!-- ===== 6. QUIZ TAB ===== -->
@@ -280,6 +284,7 @@
       <p id="qz-note"></p>
       <div class="row"><button class="btn coral" id="qz-retry">Retry missed words</button><button class="btn green" id="qz-again">New quiz</button></div>
     </div>
+    <div class="nextcls" hidden></div>
   </section>
   <!-- ===== 6b. GAME TAB: Guess the Word (English clue, pick the Korean word) ===== -->
   <section id="v-game" hidden>
@@ -307,6 +312,7 @@
       <p id="gm-note"></p>
       <div class="row"><button class="btn coral" id="gm-retry">Retry missed words</button><button class="btn green" id="gm-again">New game</button></div>
     </div>
+    <div class="nextcls" hidden></div>
   </section>
   <!-- ===== 6c. SPEAK TAB: say the word out loud (voice game) ===== -->
   <section id="v-speak" hidden>
@@ -340,6 +346,7 @@
       <p id="sp-note"></p>
       <div class="row"><button class="btn coral" id="sp-retry">Retry missed words</button><button class="btn green" id="sp-again">New round</button></div>
     </div>
+    <div class="nextcls" hidden></div>
   </section>
 
   <!-- ===== 6d. PROFILE PAGE (opens from the account menu; drawn by js/auth.js) ===== -->
