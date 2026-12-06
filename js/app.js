@@ -87,6 +87,7 @@ function show(v, keep) { // keep = true: stay inside a class page (used by "New 
   if (v === "speak") { $("#sp-setup").hidden = false; $("#sp-play").hidden = true; $("#sp-end").hidden = true; }
   if (v === "game") { $("#gm-setup").hidden = false; $("#gm-play").hidden = true; $("#gm-end").hidden = true; }
   if (v === "quiz") { $("#qz-setup").hidden = false; $("#qz-play").hidden = true; $("#qz-end").hidden = true; }
+  if (v === "flash" || v === "quiz" || v === "game" || v === "speak") CMP[v]().render(); // the topic tiles show your newest progress
   renderNext();
 }
 document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => show(b.dataset.view));
@@ -213,7 +214,7 @@ $("#cp-back").onclick = () => { if (history.state && history.state.cls) history.
 window.addEventListener("popstate", e => {
   const s = e.state;
   if (s && s.cls) { Object.assign(CP, { kind: s.kind, group: s.group, cls: s.n, from: s.kind === "verb" ? "verbs" : "learn" }); renderClassPage(); show("class"); }
-  else if (s && s.path) { Object.assign(PATH, { kind: s.kind, group: s.group, back: s.back }); renderPath(); show("path"); }
+  else if (s && s.path) { Object.assign(PATH, { kind: s.kind, group: s.group, back: s.back, act: s.act || "" }); renderPath(); show("path"); }
   else if (s && s.profile) show("profile");
   else if (s && s.cm) applyCM(s.cm, s.group, s.n);
   else if (CM) show(CM);
@@ -239,6 +240,9 @@ function openProfile() {
   show("profile"); scrollTo(0, 0);
 }
 $("#pf-back").onclick = () => { if (history.state && history.state.profile) history.back(); else show(PROF_FROM); };
+
+
+
 
 /* ===== 5c. CLASS PAGES FOR FLASHCARDS, QUIZ, GAME, SPEAK AND VERBS ===== */
 /* Picking a class hides the list and shows that class on its own page (Back button and browser Back return to the list). */
@@ -606,7 +610,8 @@ $("#vq-start").onclick = startVQ; $("#vq-again").onclick = startVQ;
 $("#vq-fb").onclick = e => { const b = e.target.closest("[data-vsay]"); if (!b) return; const { v, t } = VQ.qs[VQ.i]; say(b.dataset.vsay === "verb" ? v.base : fillS(v.ex[t])); }; // Listen buttons in the feedback box
 
 /* ===== 5d. PATH PAGE: a colorful path of classes (one round button per class) ===== */
-const PATH = { kind: "word", group: "", back: "learn" };
+const PATH = { kind: "word", group: "", back: "learn", act: "" }; // act = "" for Learn, or flash / quiz / game / speak for the Practise pages
+const ACTNAME = { flash: "Flashcards", quiz: "Quiz", game: "Game", speak: "Speak" };
 const PATHCOL = { "Mixed vocabulary": "#0d9488", Noun: "#2563eb", Pronoun: "#7c3aed", Adjective: "#ea580c", Adverb: "#db2777", Preposition: "#0891b2", Conjunction: "#ca8a04", Interjection: "#dc2626", Phrase: "#4f46e5", Number: "#65a30d", Beginner: "#f0604f", Intermediate: "#9333ea", Advanced: "#0284c7" };
 const PATHICON = { "Mixed vocabulary": "🌈", Noun: "🏷️", Pronoun: "👤", Adjective: "🎨", Adverb: "🚀", Preposition: "🔗", Conjunction: "🧩", Interjection: "💥", Phrase: "💬", Number: "🔢", Beginner: "🌱", Intermediate: "🌿", Advanced: "🌳" };
 // the emoji inside a class button comes from the class name (edit the words here to change an emoji)
@@ -641,8 +646,8 @@ function pathClasses(kind, g) { // every class of a topic with its state: done, 
   return out;
 }
 const tileHTML = (attr, key, name, icon, color, sub, pct) => `<button class="ptile" ${attr}="${esc(key)}" style="--pc:${color}"><span class="pt-ic" aria-hidden="true">${icon}</span><strong>${esc(name)}</strong><small>${esc(sub)}</small><i class="pt-bar"><b style="width:${pct}%"></b></i></button>`;
-function renderSecTiles() { // big colorful tiles on the Learn page
-  $("#lv-chips").innerHTML = SECTIONS.filter(x => x !== "Number" || lang === "ko").map(x => {
+function renderSecTiles(box = "#lv-chips") { // big colorful tiles (Learn page and the Practise pages)
+  $(box).innerHTML = SECTIONS.filter(x => x !== "Number" || lang === "ko").map(x => {
     const ws = words.filter(w => sec(w) === x); if (!ws.length) return "";
     const k = ws.filter(w => w.status === "known").length, c = new Set(ws.map(cl)).size;
     return tileHTML("data-sec", x, x, PATHICON[x], PATHCOL[x], `${c} ${c === 1 ? "class" : "classes"} · ${k}/${ws.length} known`, Math.round(k / ws.length * 100));
@@ -663,7 +668,7 @@ function renderPath() {
   const verb = PATH.kind === "verb", g = PATH.group, col = PATHCOL[g] || "#0d9488", list = pathClasses(PATH.kind, g), page = $("#v-path");
   page.style.setProperty("--pc", col); page.style.setProperty("--pg", hexGlow(col, 0.3));
   const done = list.filter(c => c.state === "done").length, tw = list.reduce((a, c) => a + c.total, 0), tk = list.reduce((a, c) => a + c.known, 0);
-  $("#pp-crumb").textContent = verb ? "Verbs" : "Learn";
+  $("#pp-crumb").textContent = PATH.act ? "Practise · " + ACTNAME[PATH.act] : verb ? "Verbs" : "Learn";
   $("#pp-title").textContent = (PATHICON[g] || "") + " " + (verb ? g + " verbs" : g);
   $("#pp-sub").textContent = `${done} of ${list.length} classes done · ${tk} of ${tw} ${verb ? "cards" : "words"} known`;
   $("#pp-bar").style.width = (tw ? tk / tw * 100 : 0) + "%";
@@ -684,15 +689,20 @@ function renderPath() {
 $("#pp-list").onclick = e => {
   const b = e.target.closest(".pbtn"); if (!b) return; const li = b.closest(".pnode"), n = +b.dataset.n;
   if (li.classList.contains("locked")) { toast(`Know ${b.dataset.need} more ${PATH.kind === "verb" ? "cards" : "words"} in Class ${b.dataset.prev} to unlock this class`); li.classList.remove("shake"); void li.offsetWidth; li.classList.add("shake"); return; }
-  if (PATH.kind === "verb") enterCM("verbs", PATH.group, n); else openClass("word", PATH.group, n, true);
+  if (PATH.kind === "verb") enterCM("verbs", PATH.group, n); else if (PATH.act) enterCM(PATH.act, PATH.group, n); else openClass("word", PATH.group, n, true);
 };
 $("#pp-back").onclick = () => { if (history.state && history.state.path) history.back(); else show(PATH.back); };
-function openPath(kind, group) {
-  PATH.kind = kind; PATH.group = group;
-  PATH.back = ["home", "learn", "verbs"].find(n => !$("#v-" + n).hidden) || (kind === "verb" ? "verbs" : "learn");
-  try { history.pushState({ path: 1, kind, group, back: PATH.back }, ""); } catch (e) {} // lets the browser Back button return
+function openPath(kind, group, act = "") { // act: "" (Learn) or the Practise page it was opened from
+  PATH.kind = kind; PATH.group = group; PATH.act = act;
+  PATH.back = ["home", "learn", "verbs", "flash", "quiz", "game", "speak"].find(n => !$("#v-" + n).hidden) || (kind === "verb" ? "verbs" : "learn");
+  try { history.pushState({ path: 1, kind, group, back: PATH.back, act }, ""); } catch (e) {} // lets the browser Back button return
   renderPath(); show("path"); $("#pp-back").focus({ preventScroll: true });
 }
+// the Practise pages (Flashcards, Quiz, Game, Speak) show the same colorful tiles as Learn; a tile opens the path, a class opens that activity
+[["flash", "#fc-secs", PF], ["quiz", "#qz-secs", PQ], ["game", "#gm-secs", PG], ["speak", "#sp-secs", PS]].forEach(([act, box, P]) => {
+  P.render = () => renderSecTiles(box);
+  $(box).onclick = e => { const b = e.target.closest("[data-sec]"); if (b) openPath("word", b.dataset.sec, act); };
+});
 /* verb flashcards: I know it / Need practice (a verb class is done when all its verb cards are known) */
 function rateV(st) {
   const { v, t } = vdeck[vi], g = v.level, n = v.cls || 1, before = classStatus("verb", g, n);
@@ -738,7 +748,7 @@ function goNext() { // opens the next class in the same kind of page (the Back b
 }
 document.querySelectorAll(".nextcls").forEach(box => box.onclick = e => {
   const b = e.target.closest("[data-nc]"); if (!b || b.disabled) return; const ctx = currentClassCtx();
-  if (b.dataset.nc === "path") { if (ctx) openPath(ctx.kind, ctx.group); } else goNext();
+  if (b.dataset.nc === "path") { if (ctx) openPath(ctx.kind, ctx.group, CM && CM !== "verbs" ? CM : ""); } else goNext();
 });
 function switchClassTab(tab) { // Words <-> Flashcards of the same class
   const ctx = currentClassCtx(); if (!ctx || ctx.kind !== "word") return;
@@ -780,15 +790,27 @@ const gs = $("#gsearch"), gr = $("#gresults");
 function showResults() {
   if (!gs.value.trim()) { gr.hidden = true; return; }
   const list = searchWords(gs.value);
+  const query = esc(gs.value);
   gr.innerHTML = list.length ? list.map(e => { const r = e.ref;
-    return `<button data-kind="${e.kind}" data-id="${esc(r.id)}"><b>${esc(r.term || r.base)}</b><span>${esc(e.meaning)}</span><small>${e.kind === "v" ? "Verbs · Class " + (r.cls || 1) : esc(sec(r)) + " · Class " + cl(r)}</small></button>`; }).join("") : '<p class="muted">Nothing found.</p>';
+    return `<button data-kind="${e.kind}" data-id="${esc(r.id)}"><b>${esc(r.term || r.base)}</b><span>${esc(e.meaning)}</span><small>${e.kind === "v" ? "Verbs · Class " + (r.cls || 1) : esc(sec(r)) + " · Class " + cl(r)}</small></button>`; }).join("") : `<button class="link listen-btn" data-text="${query}" style="padding:10px 12px;display:block;width:100%;text-align:left;cursor:pointer;">🔊 Listen to "${query}"</button>`;
   gr.hidden = false;
 }
 gs.oninput = showResults; gs.onfocus = showResults;
-gr.onclick = e => { const b = e.target.closest("button"); if (!b) return; gr.hidden = true; setSearch(false);
-  if (b.dataset.kind === "v") openVerb(allVerbs().find(v => v.id === b.dataset.id)); else openWord(words.find(w => w.id === b.dataset.id)); };
-document.addEventListener("click", e => { if (!e.target.closest(".hsearch")) gr.hidden = true; });
-document.addEventListener("keydown", e => { if (e.key === "Escape") gr.hidden = true; });
+gr.onclick = e => { 
+  const b = e.target.closest("button"); 
+  if (!b) return; 
+  
+  // Keep dropdown open and play audio if the listen button is clicked
+  if (b.classList.contains("listen-btn")) {
+    say(b.dataset.text);
+    return;
+  }
+  
+  gr.hidden = true; 
+  setSearch(false);
+  if (b.dataset.kind === "v") openVerb(allVerbs().find(v => v.id === b.dataset.id)); 
+  else openWord(words.find(w => w.id === b.dataset.id)); 
+};
 function openWord(w) { // full word card in a pop-up
   $("#wcard").dataset.id = w.id;
   $("#wcard").innerHTML = `<img class="pic" id="w-pic" alt="" hidden>

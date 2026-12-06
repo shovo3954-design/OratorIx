@@ -2180,6 +2180,24 @@ const DEFAULT_KO = [
   { id: "nk98", term: "아흔여덟", pos: "Numeral", section: "Number", level: "Beginner", category: "Native Korean numbers", cls: 8, roman: "aheunnyeodeol", pron: "a-heun-nyeo-deol (approximate)", def: "98 · ninety-eight (Native Korean)", ex: "아흔여덟 개", extr: "98 items.", alt: ["98"], status: "new" },
   { id: "nk99", term: "아흔아홉", pos: "Numeral", section: "Number", level: "Beginner", category: "Native Korean numbers", cls: 8, roman: "aheunahop", pron: "a-heu-na-hop (approximate)", def: "99 · ninety-nine (Native Korean)", ex: "아흔아홉 개", extr: "99 items.", alt: ["99"], status: "new" },
  
+  // Number Class 9: Big Sino-Korean Numbers (1,000 - 100,000,000)
+  { id: "sn1000", term: "천", pos: "Numeral", section: "Number", level: "Beginner", category: "Big Sino-Korean numbers", cls: 9, roman: "cheon", pron: "cheon (approximate)", def: "1,000 · one thousand (Sino-Korean)", ex: "천 원", extr: "Thousand unit.", alt: ["1000"], status: "new" },
+  { id: "sn10000", term: "만", pos: "Numeral", section: "Number", level: "Beginner", category: "Big Sino-Korean numbers", cls: 9, roman: "man", pron: "man (approximate)", def: "10,000 · ten thousand (Sino-Korean)", ex: "만 원", extr: "Ten thousand unit (key Korean unit).", alt: ["10000"], status: "new" },
+  { id: "sn100000", term: "십만", pos: "Numeral", section: "Number", level: "Beginner", category: "Big Sino-Korean numbers", cls: 9, roman: "sipman", pron: "sip-man (approximate)", def: "100,000 · one hundred thousand (Sino-Korean)", ex: "십만 원", extr: "One hundred thousand.", alt: ["100000"], status: "new" },
+  { id: "sn1000000", term: "백만", pos: "Numeral", section: "Number", level: "Beginner", category: "Big Sino-Korean numbers", cls: 9, roman: "baekman", pron: "baek-man (approximate)", def: "1,000,000 · one million (Sino-Korean)", ex: "백만 원", extr: "One million.", alt: ["1000000"], status: "new" },
+  { id: "sn10000000", term: "천만", pos: "Numeral", section: "Number", level: "Beginner", category: "Big Sino-Korean numbers", cls: 9, roman: "cheonman", pron: "cheon-man (approximate)", def: "10,000,000 · ten million (Sino-Korean)", ex: "천만 원", extr: "Ten million.", alt: ["10000000"], status: "new" },
+  { id: "sn100000000", term: "억", pos: "Numeral", section: "Number", level: "Beginner", category: "Big Sino-Korean numbers", cls: 9, roman: "eok", pron: "eok (approximate)", def: "100,000,000 · one hundred million (Sino-Korean)", ex: "억 원", extr: "One hundred million.", alt: ["100000000"], status: "new" },
+
+  // Number Class 10: Counting Words & Irregular Counting Forms
+  { id: "cnt_gae", term: "개", pos: "Counter", section: "Number", level: "Beginner", category: "Counting words", cls: 10, roman: "gae", pron: "gae (approximate)", def: "Counter for inanimate objects", ex: "사과 세 개", extr: "Default general counter.", alt: ["gae"], status: "new" },
+  { id: "cnt_myeong", term: "명", pos: "Counter", section: "Number", level: "Beginner", category: "Counting words", cls: 10, roman: "myeong", pron: "myeong (approximate)", def: "Counter for people (standard/neutral)", ex: "학생 두 명", extr: "Standard counter for people.", alt: ["myeong"], status: "new" },
+  { id: "cnt_bun", term: "분", pos: "Counter", section: "Number", level: "Beginner", category: "Counting words", cls: 10, roman: "bun", pron: "bun (approximate)", def: "Counter for people (polite/respectful)", ex: "선생님 한 분", extr: "Polite counter for people.", alt: ["bun"], status: "new" },
+  { id: "cnt_mari", term: "마리", pos: "Counter", section: "Number", level: "Beginner", category: "Counting words", cls: 10, roman: "mari", pron: "mari (approximate)", def: "Counter for animals, fish, and insects", ex: "고양이 한 마리", extr: "Animal counter.", alt: ["mari"], status: "new" },
+  { id: "cf1", term: "한", pos: "Numeral", section: "Number", level: "Beginner", category: "Counting forms", cls: 10, roman: "han", pron: "han (approximate)", def: "1 · one (modified counting form)", ex: "한 개", extr: "Modified form of 하나 before counters.", alt: ["1"], status: "new" },
+  { id: "cf2", term: "두", pos: "Numeral", section: "Number", level: "Beginner", category: "Counting forms", cls: 10, roman: "du", pron: "du (approximate)", def: "2 · two (modified counting form)", ex: "두 개", extr: "Modified form of 둘 before counters.", alt: ["2"], status: "new" },
+  { id: "cf3", term: "세", pos: "Numeral", section: "Number", level: "Beginner", category: "Counting forms", cls: 10, roman: "se", pron: "se (approximate)", def: "3 · three (modified counting form)", ex: "세 개", extr: "Modified form of 셋 before counters.", alt: ["3"], status: "new" },
+  { id: "cf4", term: "네", pos: "Numeral", section: "Number", level: "Beginner", category: "Counting forms", cls: 10, roman: "ne", pron: "ne (approximate)", def: "4 · four (modified counting form)", ex: "네 개", extr: "Modified form of 넷 before counters.", alt: ["4"], status: "new" },
+  { id: "cf20", term: "스무", pos: "Numeral", section: "Number", level: "Beginner", category: "Counting forms", cls: 10, roman: "seumu", pron: "seu-mu (approximate)", def: "20 · twenty (modified counting form)", ex: "스무 개", extr: "Modified form of 스물 before counters.", alt: ["20"], status: "new" },
 
 
 
@@ -3289,7 +3307,8 @@ const CLASS_NAMES = {
     },
     "Number": {
       1: "Sino-Korean 0–25", 2: "Sino-Korean 26–50", 3: "Sino-Korean 51–75", 4: "Sino-Korean 76–100",
-      5: "Native Korean 1–25", 6: "Native Korean 26–50", 7: "Native Korean 51–75", 8: "Native Korean 76–99"
+      5: "Native Korean 1–25", 6: "Native Korean 26–50", 7: "Native Korean 51–75", 8: "Native Korean 76–99", 9: "Big Sino-Korean Numbers (1k–100m)", 
+      10: "Counting Words & Irregular Forms",
     }
   },
   en: {

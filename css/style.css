@@ -210,7 +210,7 @@ dialog h2{margin:10px 0 6px}
 .cb-crumb{margin:16px 0 4px}
 .cb-title{font-size:clamp(1.6rem,4vw,2.4rem);margin-bottom:12px}
 #v-quiz .cbar,#v-game .cbar,#v-speak .cbar{max-width:640px;margin-left:auto;margin-right:auto}
-section.cm .plist,#v-flash.cm>h1.sec,#v-verbs.cm>h1.sec{display:none}
+section.cm .plist,section.cm .ptiles,section.cm .ptip,#v-flash.cm>h1.sec,#v-verbs.cm>h1.sec{display:none}
 #v-flash:not(.cm) #fc-area,#v-flash:not(.cm)>.bar,#v-flash:not(.cm) #fc-empty{display:none}
 #v-quiz:not(.cm) #qz-setup .bar,#v-game:not(.cm) #gm-setup .bar,#v-speak:not(.cm) #sp-setup .bar{display:none}
 
