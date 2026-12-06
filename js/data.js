@@ -3310,7 +3310,11 @@ const CLASS_NAMES = {
       5: "Native Korean 1–25", 6: "Native Korean 26–50", 7: "Native Korean 51–75", 8: "Native Korean 76–99", 9: "Big Sino-Korean Numbers (1k–100m)", 
       10: "Counting Words & Irregular Forms",
     }
+    
   },
+
+
+
   en: {
     "Mixed vocabulary": { 1: "Starter words" },
     "Noun": {
@@ -3323,3 +3327,10 @@ const CLASS_NAMES = {
     }
   }
 };
+
+// Reading Library PDF Data
+const reads = [
+  { id: "rd1", sec: "Korean", cls: 1, title: "Class 1: Intro to Hangul", pdf: "pdfs/class1.pdf" },
+  { id: "rd2", sec: "Korean", cls: 2, title: "Class 2: Basic Greetings", pdf: "pdfs/class2.pdf" },
+  { id: "rd3", sec: "Korean", cls: 3, title: "Class 3: Action Verbs", pdf: "pdfs/class3.pdf" }
+];

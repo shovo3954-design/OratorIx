@@ -11,9 +11,12 @@
 <!-- Oratorix: index.html = page structure. Style: css/style.css · Words: js/data.js · Logic: js/app.js -->
 <a class="skip" href="#main">Skip to content</a>
 
+
+
 <!-- ===== 1. HEADER: logo, navigation, language picker, call-to-action ===== -->
 <header class="top">
   <div class="lhs">
+
     <!-- Hamburger: opens the side menu where you pick English or Korean -->
     <button class="icon-btn" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
     <a class="brand" href="#" data-go="home" aria-label="Oratorix home">
@@ -25,6 +28,7 @@
     <button class="tab on" data-view="home">Home</button>
     <button class="tab" data-view="learn">Learn</button>
     <button class="tab" data-view="verbs">Verbs</button>
+
     <!-- Practise: dropdown with Flashcards, Quiz, Game and Speak -->
     <div class="dd">
       <button class="tab ddbtn" id="dd-btn" aria-haspopup="true" aria-expanded="false" aria-controls="dd-menu">Practise <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
@@ -33,10 +37,12 @@
         <button data-view="quiz">Quiz</button>
         <button data-view="game">Game</button>
         <button data-view="speak">Speak</button>
+        <button data-view="read">Read</button>
       </div>
     </div>
   </nav>
   <div class="tools">
+
     <!-- Search icon: opens the search box; results drop down inside it -->
     <div class="hsearch" role="search">
       <button class="icon-btn" id="sbtn" aria-label="Search" aria-expanded="false" aria-controls="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
@@ -46,6 +52,7 @@
       </div>
     </div>
     <select id="lang" class="langsel" aria-label="Language"><option value="en">English</option><option value="ko">Korean</option></select>
+    
     <!-- Sign in / account (logic in js/auth.js) -->
     <button class="btn authbtn" id="auth-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4.2 4.2-6 8-6s7 1.8 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sign in</span></button>
     <div class="acct" id="acct" hidden>
@@ -81,6 +88,7 @@
 
   <!-- ===== 3. HOME TAB: hero, progress, word of the day, how it works ===== -->
   <section id="v-home">
+
 
     <!-- 3a. Hero: headline, call-to-action buttons, progress numbers, word of the day -->
     <div class="hero">
@@ -131,6 +139,7 @@
     </div>
 
     </section>
+
 
   <!-- ===== 4. LEARN TAB: word library (search, filters, word cards) ===== -->
   <section id="v-learn" hidden>
@@ -349,6 +358,39 @@
       <p class="big" id="sp-score"></p>
       <p id="sp-note"></p>
       <div class="row"><button class="btn coral" id="sp-retry">Retry missed words</button><button class="btn green" id="sp-again">New round</button></div>
+    </div>
+    <div class="nextcls" hidden></div>
+  </section>
+
+
+<!-- ===== 6d. READ TAB: read uploaded PDF files (reading library) ===== -->
+  <section id="v-read" hidden>
+    <div class="cbar" hidden><button class="btn cb-back">← Back to path</button><p class="muted cb-crumb"></p><h1 class="cb-title"></h1></div>
+    <div id="rd-setup" class="panel">
+      <h1>Reading Library</h1>
+      <p>Select a class below to open and read your study PDF files.</p>
+      <p class="muted ptip">Pick a topic to open its path of classes.</p>
+      <div id="rd-secs" class="ptiles" role="group" aria-label="Section"></div>
+      <div id="rd-cls" hidden role="group" aria-label="Class"></div>
+      <div class="bar"><button class="btn green" id="rd-start">Start</button></div>
+      <p id="rd-msg" class="muted" role="status"></p>
+    </div>
+    <div id="rd-play" class="panel split" hidden><div class="qa">
+      <div class="meter"><i id="rd-bar"></i></div>
+      <p class="muted" id="rd-prog"></p>
+      <p class="muted">Document</p>
+      <h2 id="rd-clue"></h2>
+      <div class="pdf-frame-wrap" style="margin-top: 15px;">
+        <iframe id="rd-iframe" src="" width="100%" height="500px" frameborder="0"></iframe>
+      </div>
+      </div><div class="qb"><p class="qhint">Read the document, then click Mark as Read and Next when finished.</p><div id="rd-fb" class="fb" hidden role="status"></div>
+      <button class="btn green" id="rd-next" hidden>Next</button></div>
+    </div>
+    <div id="rd-end" class="panel" hidden>
+      <h2>Reading practice finished</h2>
+      <p class="big" id="rd-score"></p>
+      <p id="rd-note"></p>
+      <div class="row"><button class="btn coral" id="rd-retry">Retry unread items</button><button class="btn green" id="rd-again">New round</button></div>
     </div>
     <div class="nextcls" hidden></div>
   </section>

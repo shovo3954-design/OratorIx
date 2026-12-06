@@ -318,6 +318,50 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1);
 });
 
+
+
+
+
+
+// English voice feedback messages and assistant helper
+const englishMotivators = [
+  "Fantastic job! Keep up the great work!",
+  "Brilliant! You are crushing it today!",
+  "Spot on! Your hard work is really paying off.",
+  "Amazing correct answer! Keep moving forward!"
+];
+
+const englishCorrect = [
+  "Correct! You nailed that one.",
+  "Right on target! Excellent choice.",
+  "That's correct! Well done."
+];
+
+const englishWrong = [
+  "Not quite right, but don't give up!",
+  "Oops, that wasn't it. Keep trying your best!",
+  "Incorrect, but mistakes help you learn faster!"
+];
+
+function speakFeedback(isCorrect) {
+  const pool = isCorrect ? [...englishMotivators, ...englishCorrect] : englishWrong;
+  const msg = pool[Math.random() * pool.length | 0];
+  
+  // Force English voice pronunciation
+  if ("speechSynthesis" in window) {
+    const u = new SpeechSynthesisUtterance(msg);
+    u.lang = "en-US";
+    u.rate = 1.0;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } else {
+    say(msg);
+  }
+
+}
+
+
+
 /* ===== 7. QUIZ (questions, feedback, score, retry) ===== */
 let Q = {};
 function startQuiz(ids) {
@@ -328,19 +372,41 @@ function startQuiz(ids) {
   if (!pool.length) { msg.textContent = "No words in this class yet."; return; }
   Q = { qs: shuffle(pool).slice(0, 10), i: 0, score: 0, wrong: [], done: false };
   $("#qz-setup").hidden = true; $("#qz-end").hidden = true; $("#qz-play").hidden = false; ask();
+
 }
 function ask() {
   const w = Q.qs[Q.i]; Q.done = false;
-  Q.opts = shuffle([w, ...shuffle(words.filter(x => x.id !== w.id)).slice(0, 3)]);
+  
+  // Get other words to use as wrong options
+  const otherWords = words.filter(x => x.id !== w.id && x.def);
+  const shuffledOthers = shuffle(otherWords);
+  
+  // Build an array of exactly 4 choices (1 correct + 3 wrong)
+  const choices = [w.def, shuffledOthers[0]?.def, shuffledOthers[1]?.def, shuffledOthers[2]?.def].filter(Boolean);
+  
+  // Fallback padding if vocabulary list is tiny
+  while (choices.length < 4) {
+    choices.push("Alternative meaning " + choices.length);
+  }
+  
+  Q.opts = shuffle(choices.map((def, idx) => {
+    // Match back to the word object or create a pseudo-option object
+    if (def === w.def) return w;
+    return shuffledOthers.find(x => x.def === def) || { id: "opt_" + idx, def };
+  }));
+
   $("#qz-prog").textContent = `Question ${Q.i + 1} of ${Q.qs.length} · Score ${Q.score}`;
   $("#qz-bar").style.width = (Q.i / Q.qs.length * 100) + "%";
   $("#qz-q").innerHTML = `What does “${esc(w.term)}” mean? <small class="muted">${esc(w.pos)}</small>`;
   $("#qz-opts").innerHTML = Q.opts.map((o, k) => `<button data-k="${k}">${esc(o.def)}</button>`).join("");
   $("#qz-fb").hidden = true; $("#qz-next").hidden = true;
 }
+
+
 $("#qz-opts").onclick = e => {
   const b = e.target.closest("button"); if (!b || Q.done) return; Q.done = true;
   const w = Q.qs[Q.i], pick = Q.opts[b.dataset.k], ok = pick.id === w.id;
+  speakFeedback(ok);
   [...$("#qz-opts").children].forEach((x, k) => { x.disabled = true; if (Q.opts[k].id === w.id) x.classList.add("right"); });
   if (ok) Q.score++; else { b.classList.add("wrong"); Q.wrong.push(w.id); }
   $("#qz-fb").innerHTML = (ok ? `<b>Correct!</b> ` : `<b>Not quite.</b> That meaning belongs to “${esc(pick.term)}”. `) +
@@ -349,6 +415,7 @@ $("#qz-opts").onclick = e => {
   $("#qz-next").textContent = Q.i === Q.qs.length - 1 ? "See results" : "Next question";
 };
 $("#qz-next").onclick = () => {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
   if (++Q.i < Q.qs.length) return ask();
   const pct = Math.round(Q.score / Q.qs.length * 100);
   prog.best = Math.max(prog.best, pct); save(); touch();
@@ -395,15 +462,19 @@ $("#gm-opts").onclick = e => {
   const sp = e.target.closest("[data-s]"); if (sp) { say(G.opts[sp.dataset.s].term); return; } // hear an option
   const b = e.target.closest("[data-k]"); if (!b || G.done) return; G.done = true;
   const w = G.w, ok = G.opts[b.dataset.k].id === w.id;
+  speakFeedback(ok);
   document.querySelectorAll("#gm-opts .gans").forEach((x, k) => { x.disabled = true; if (G.opts[k].id === w.id) x.classList.add("right"); });
   if (ok) G.score++; else { b.classList.add("wrong"); G.wrong.push(w.id); }
+  speakFeedback(ok);
   $("#gm-fb").innerHTML = (ok ? "<b>Correct!</b> " : `<b>Not quite.</b> The answer is “${esc(w.term)}”. `) + esc([w.roman, w.pron].filter(Boolean).join(" · ")) +
     `<br><em>${esc(w.ex)}${w.extr ? " (" + esc(w.extr) + ")" : ""}</em><div class="row left"><button class="btn" data-gsay="term">Listen</button><button class="btn" data-gsay="ex">Listen sentence</button></div><img id="gm-pic" class="pic-sm" alt="" hidden>`;
   setPic($("#gm-pic"), w); $("#gm-fb").hidden = false; $("#gm-next").hidden = false;
   $("#gm-next").textContent = G.i === G.qs.length - 1 ? "See results" : "Next question";
 };
 $("#gm-fb").onclick = e => { const b = e.target.closest("[data-gsay]"); if (b) say(G.w[b.dataset.gsay]); };
+
 $("#gm-next").onclick = () => {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
   if (++G.i < G.qs.length) return askGame();
   $("#gm-play").hidden = true; $("#gm-end").hidden = false; touch();
   $("#gm-score").textContent = `${G.score}/${G.qs.length} (${Math.round(G.score / G.qs.length * 100)}%)`;
@@ -470,6 +541,7 @@ function checkSpeak(alts) { // called with what was heard (or typed)
 function endSpeak(ok) {
   const w = S.w; S.done = true;
   if (ok) S.score++; else S.wrong.push(w.id);
+  speakFeedback(ok);
   $("#sp-fb").innerHTML = (ok ? "<b>Correct!</b> " : `<b>The answer is “${esc(w.term)}”.</b> `) + esc([w.roman, w.pron].filter(Boolean).join(" · ")) +
     `<br><em>${esc(w.ex)}${w.extr ? " (" + esc(w.extr) + ")" : ""}</em><div class="row left"><button class="btn" data-ssay="term">Listen</button><button class="btn" data-ssay="ex">Listen sentence</button></div><img id="sp-pic" class="pic-sm" alt="" hidden>`;
   setPic($("#sp-pic"), w); $("#sp-fb").hidden = false; $("#sp-next").hidden = false; $("#sp-tries").textContent = "";
@@ -489,7 +561,9 @@ $("#sp-mic").onclick = () => {
 $("#sp-check").onclick = () => { const v = $("#sp-input").value.trim(); if (v) { checkSpeak([v]); $("#sp-input").value = ""; } };
 $("#sp-input").onkeydown = e => { if (e.key === "Enter") $("#sp-check").click(); };
 $("#sp-fb").onclick = e => { const b = e.target.closest("[data-ssay]"); if (b) say(S.w[b.dataset.ssay]); };
+
 $("#sp-next").onclick = () => {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
   if (++S.i < S.qs.length) return askSpeak();
   $("#sp-play").hidden = true; $("#sp-end").hidden = false; touch();
   $("#sp-score").textContent = `${S.score}/${S.qs.length} (${Math.round(S.score / S.qs.length * 100)}%)`;
@@ -989,3 +1063,97 @@ function setLang(l) {
 $("#lang").onchange = e => setLang(e.target.value);
 try { history.replaceState({ base: 1 }, ""); } catch (e) {}
 setLang(lang);
+
+
+
+// ==================== READ VIEW LOGIC ====================
+let R = { sec: null, cls: null, i: 0, items: [], score: 0, wrong: [] };
+
+function initRead() {
+  const secs = [...new Set(reads.map(r => r.sec))];
+  $("#rd-secs").innerHTML = secs.map(s => `<button class="ptile" data-sec="${s}"><h3>${s}</h3><p>${reads.filter(r => r.sec === s).length} classes</p></button>`).join("");
+  
+  $("#rd-secs").querySelectorAll(".ptile").forEach(b => {
+    b.onclick = () => {
+      R.sec = b.dataset.sec;
+      $("#rd-secs").hidden = true;
+      $("#rd-cls").hidden = false;
+      $(".cb-crumb").textContent = R.sec;
+      $(".cb-title").textContent = "Reading Library";
+      $(".cbar").hidden = false;
+      renderReadClasses();
+    };
+  });
+}
+
+function renderReadClasses() {
+  const classList = [...new Set(reads.filter(r => r.sec === R.sec).map(r => r.cls))].sort((a,b)=>a-b);
+  $("#rd-cls").innerHTML = classList.map(c => {
+    const item = reads.find(r => r.sec === R.sec && r.cls === c);
+    return `<button class="pnode" data-cls="${c}"><div class="pnum">📄</div><span>Class ${c}</span><small>${item ? item.title : ''}</small></button>`;
+  }).join("");
+
+  $("#rd-cls").querySelectorAll(".pnode").forEach(b => {
+    b.onclick = () => {
+      R.cls = +b.dataset.cls;
+      startReadSession();
+    };
+  });
+}
+
+function startReadSession() {
+  R.items = reads.filter(r => r.sec === R.sec && r.cls === R.cls);
+  R.i = 0; R.score = 0; R.wrong = [];
+  $("#rd-setup").hidden = true;
+  $("#rd-path-wrap").hidden = true;
+  $("#rd-reader").hidden = false;
+  loadPDFItem();
+}
+
+function loadPDFItem() {
+  const item = R.items[R.i];
+  if (!item) return finishRead();
+  $("#rd-title").textContent = item.title;
+  $("#rd-iframe").src = item.pdf;
+}
+
+$("#rd-complete").onclick = () => {
+  R.score++;
+  nextPDFItem();
+};
+
+$("#rd-back").onclick = () => {
+  $("#rd-reader").hidden = true;
+  $("#rd-path-wrap").hidden = false;
+  $("#rd-setup").hidden = false;
+  $(".cbar").hidden = true;
+};
+
+function nextPDFItem() {
+  R.i++;
+  if (R.i < R.items.length) {
+    loadPDFItem();
+  } else {
+    finishRead();
+  }
+}
+
+function finishRead() {
+  $("#rd-reader").hidden = true;
+  $("#rd-end").hidden = false;
+  $("#rd-score").textContent = `Completed ${R.score} of ${R.items.length} documents!`;
+}
+
+// Hook into router/nav clicks
+document.querySelectorAll('[data-view="read"]').forEach(el => {
+  el.onclick = () => {
+    document.querySelectorAll('.view').forEach(v => v.hidden = true);
+    $("#v-read").hidden = false;
+    $("#rd-setup").hidden = false;
+    $("#rd-path-wrap").hidden = false;
+    $("#rd-reader").hidden = true;
+    $("#rd-end").hidden = true;
+    $(".cbar").hidden = true;
+    initRead();
+  };
+});
