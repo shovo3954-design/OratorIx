@@ -328,19 +328,50 @@ const englishMotivators = [
   "Fantastic job! Keep up the great work!",
   "Brilliant! You are crushing it today!",
   "Spot on! Your hard work is really paying off.",
-  "Amazing correct answer! Keep moving forward!"
-];
+  "Amazing correct answer! Keep moving forward!",
+  "Fantastic job! Keep up the great work!",
+  "Brilliant! You are crushing it today!",
+  "Superb execution! You are totally nailing this workflow!",
+  "Incredible focus! Your dedication is really shining through!",
+  "Outstanding effort! You are making massive progress today!",
+  "Phenomenal work! Everything is coming together seamlessly!",
+  "Exceptional touch! You always get the exact right details!",
+  "Terrific speed! You are flying through these tasks!",
+  "Stellar performance! Your hard work is truly paying off!",
+  "A+ mindset! You handle every challenge like an absolute pro!",
+  "Marvelous output! Keep this amazing momentum going!",
+  ];
 
 const englishCorrect = [
   "Correct! You nailed that one.",
   "Right on target! Excellent choice.",
-  "That's correct! Well done."
+  "That's correct! Well done.",
+  "Spot on! That is the exact right answer.",
+  "Bingo! You got it on the first try.",
+  "Right on target! You really know your stuff.",
+  "Awesome! You answered that without a hitch.",
+  "Nailed it! That is completely accurate.",
+  "Way to go! You got that one right.",
+  "Spot-on! Your hard work is clearly paying off.",
+  "Yes! You hit the nail right on the head.",
+  "Great job! That is the correct answer.",
+  "Boom! You mastered that one effortlessly.",
 ];
 
 const englishWrong = [
   "Not quite right, but don't give up!",
   "Oops, that wasn't it. Keep trying your best!",
-  "Incorrect, but mistakes help you learn faster!"
+  "Incorrect, but mistakes help you learn faster!",
+  "Not quite right, but don't give up!",
+  "Almost there! Review it and try once more.",
+  "Good try, but that is not quite accurate.",
+  "Not quite what we are looking for, give it another shot!",
+  "Close, but not quite right yet. Keep thinking!",
+  "That is incorrect, but you will get it next time.",
+  "Not quite! Take a second look and try again.",
+  "Good effort, but that missed the mark slightly.",
+  "Not quite right! Don't get discouraged, try again.",
+  "That's a miss, but keep going you can figure it out!"
 ];
 
 function speakFeedback(isCorrect) {
