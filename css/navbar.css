@@ -93,17 +93,14 @@
   .top,.top *,.top::before,.glider{animation:none!important;transition:none!important}
 }
 
-/* ===== COMPACT PHONE NAVBAR (load AFTER the 3D glass navbar CSS) =====
-   Goal: row 1 = menu + logo + search + language + account
-         row 2 = the five links in one slim line
-   Desktop and tablet are untouched. */
+/* ===== COMPACT PHONE NAVBAR (load AFTER the 3D glass navbar CSS) ===== */
 @media (max-width: 700px){
 
-  /* slimmer shell: smaller margins, radius, padding and depth */
+  /* Slimmer shell */
   .top{
-    top: 6px; margin: 6px 8px 0; padding: 6px 10px 4px;
+    top: 6px; margin: 6px 8px 0; padding: 6px 10px 6px;
     border-radius: 16px;
-    display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
   }
   .top::before{
     box-shadow:
@@ -112,7 +109,7 @@
       0 8px 18px rgba(0,0,0,.45);
   }
 
-  /* row 1: left group takes the free space, tools sit on the right */
+  /* Row 1: menu + logo on left, search + language + avatar on right */
   .top .lhs{ flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; }
   .top .tools{ flex: 0 0 auto; margin-left: auto; display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
 
@@ -122,7 +119,6 @@
   .top .brand{ font-size: 1.05rem; gap: 6px; min-width: 0; }
   .top .brand img, .top .brand svg, .top .brand .logo, .top .brand .mark{ width: 28px; height: 28px; border-radius: 8px; }
 
-  /* language picker + account button: small pills */
   .top .langsel{ min-height: 34px; height: 34px; padding: 0 22px 0 10px; font-size: .85rem; }
   .top .tools > button:not(.icon-btn), .top .tools > a{
     min-height: 34px; min-width: 34px; padding: 0 8px; font-size: .85rem;
@@ -130,27 +126,34 @@
   }
   .top .tools img, .top .tools .avatar{ width: 26px; height: 26px; }
 
-  /* row 2: links on a single slim line, no icons */
+  /* Row 2: Clean wrapped layout so all links fit perfectly without overlapping */
   .top nav{
-    order: 3; width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 0;
+    order: 3;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
   }
   .top nav .ni{ display: none; }
+
   .top nav > .tab, .top nav .ddbtn{
-    min-height: 34px; padding: 5px 8px; gap: 4px; font-size: .84rem;
-    border-radius: 11px; white-space: nowrap;
+    flex: 0 1 auto;
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: .82rem;
+    border-radius: 10px;
+    white-space: nowrap;
+    transform: none;
   }
   .top nav .ddbtn svg:not(.ni){ width: 14px; height: 14px; }
-  .glider{ border-radius: 11px; }
-  .glider::after{ bottom: -3px; height: 2px; }
-
-  /* no 3D tilt on touch: keep the bar calm */
-  .top nav > .tab, .top nav .ddbtn{ transform: none; }
+  .glider{ border-radius: 10px; }
+  .glider::after{ bottom: -2px; height: 2px; }
 }
 
-/* very narrow phones: shave a little more so five links still fit one line */
 @media (max-width: 380px){
-  .top{ margin: 6px 6px 0; padding: 6px 8px 4px; }
+  .top{ margin: 6px 6px 0; padding: 6px 8px 6px; }
   .top .brand{ font-size: .98rem; }
-  .top nav > .tab, .top nav .ddbtn{ padding: 5px 6px; font-size: .78rem; }
+  .top nav > .tab, .top nav .ddbtn{ padding: 4px 8px; font-size: .78rem; }
   .top .langsel{ padding: 0 20px 0 8px; font-size: .8rem; }
 }
