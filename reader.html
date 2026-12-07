@@ -5,24 +5,23 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>The Hangul Reader · Oratorix</title>
   <meta name="description" content="A book-inspired Korean reading library by Oratorix.">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/reader.css">
 </head>
 <body>
-  <nav>
-    <div class="wrap">
-      <a class="logo" href="#cover">Oratorix</a>
-      <button id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
-      <ul id="menu">
-        <li><a href="#intro">Preface</a></li>
-        <li><a href="#chapters">Chapters</a></li>
-        <li><a href="#gallery">Gallery</a></li>
-        <li><a href="#data">Insights</a></li>
-        <li><a href="#build">3D Lab</a></li>
-        <li><a href="index.html">Back to app</a></li>
-      </ul>
-    </div>
-  </nav>
+  <header class="top">
+    <a class="brand" href="index.html"><i aria-hidden="true"></i>Orator<em>ix</em></a>
+    <a class="home" href="index.html">🏠 Home</a>
+    <button id="burger" aria-expanded="false" aria-controls="menu">☰ Menu</button>
+    <ul id="menu">
+      <li><a href="#intro">📖 Preface</a></li>
+      <li><a href="#chapters">📑 Chapters</a></li>
+      <li><a href="#gallery">🖼️ Gallery</a></li>
+      <li><a href="#data">📊 Insights</a></li>
+      <li><a href="#build">🧩 3D Lab</a></li>
+      <li><a href="library.html">📚 Library</a></li>
+    </ul>
+  </header>
 
   <main>
     <header class="hero" id="cover">
@@ -42,8 +41,8 @@
             <span class="sheet">
               <b>Contents</b>
               <i>I. Letters &amp; sounds</i>
-              <i>II. Building sentences</i>
-              <i>III. Everyday Korean</i>
+              <i>II. Grammar &amp; phrases</i>
+              <i>III. Daily sentences</i>
             </span>
             <span class="hinge">
               <span class="cover leather">
@@ -183,18 +182,34 @@
 
   <footer>
     <div class="wrap">
-      <nav aria-label="Footer">
-        <a href="#cover">Cover</a>
-        <a href="#chapters">Chapters</a>
-        <a href="#data">Insights</a>
-        <a href="index.html">Oratorix app</a>
-      </nav>
-      <p>References: <a href="https://en.wikipedia.org/wiki/Hunminjeongeum">Hunminjeongeum</a> · <a href="https://en.wikipedia.org/wiki/Hangul">Hangul</a></p>
-      <p>Photographs from Wikimedia Commons:</p>
-      <ul id="credits"></ul>
-      <p>© 2026 Oratorix</p>
+      <div class="foot">
+        <div class="col">
+          <a class="brand" href="index.html"><i aria-hidden="true"></i>Orator<em>ix</em></a>
+          <p>A simple vocabulary app for English and Korean learners.</p>
+        </div>
+        <nav class="col" aria-label="Footer">
+          <h3>Quick links</h3>
+          <a href="#cover">Cover</a>
+          <a href="#chapters">Chapters</a>
+          <a href="#data">Insights</a>
+          <a href="library.html">Library</a>
+          <a href="index.html">Oratorix app</a>
+        </nav>
+        <div class="col">
+          <h3>References</h3>
+          <a href="https://en.wikipedia.org/wiki/Hunminjeongeum">Hunminjeongeum</a>
+          <a href="https://en.wikipedia.org/wiki/Hangul">Hangul</a>
+        </div>
+      </div>
+      <details>
+        <summary>Photo credits (Wikimedia Commons)</summary>
+        <ul id="credits"></ul>
+      </details>
+      <p>© 2026 Oratorix. Made for learners.</p>
     </div>
   </footer>
+
+  <button id="up" type="button" aria-label="Back to top">↑</button>
 
   <script src="js/data.js"></script>
   <script src="js/reader.js"></script>

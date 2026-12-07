@@ -56,8 +56,8 @@ const lessons = (typeof reads !== "undefined" ? reads : fallback)
 
 const parts = [
   { n: "I", name: "Letters & sounds", ids: [1, 2, 3, 4], text: "Start here: how letters sound and join into blocks.", photo: "Hunminjeongum.jpg" },
-  { n: "II", name: "Building sentences", ids: [5, 9, 10], text: "Grammar, pronouns and word order.", photo: "Q12601204 Seoul Library A01.jpg" },
-  { n: "III", name: "Everyday Korean", ids: [6, 7, 8], text: "Phrases, numbers, time and dates.", photo: "Namdaemun Market Alley.jpg" }
+  { n: "II", name: "Grammar & phrases", ids: [5, 6, 7], text: "Grammar, basic phrases and numbers.", photo: "Q12601204 Seoul Library A01.jpg" },
+  { n: "III", name: "Daily sentences", ids: [8, 9, 10], text: "Time and dates, pronouns and sentence structure.", photo: "Namdaemun Market Alley.jpg" }
 ];
 
 parts.forEach(p => (p.items = lessons.filter(l => p.ids.includes(l.cls))));
@@ -221,3 +221,29 @@ new IntersectionObserver(([e], o) => {
     o.disconnect();
   }
 }).observe($("#data"));
+/* Highlight the current section in the menu */
+const links = [...document.querySelectorAll('#menu a[href^="#"]')];
+const spy = new IntersectionObserver(
+  es =>
+    es.forEach(e => {
+      if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.hash === "#" + e.target.id));
+    }),
+  { rootMargin: "-40% 0px -55% 0px" }
+);
+["cover", "intro", "chapters", "gallery", "data", "build"].forEach(id => spy.observe($("#" + id)));
+
+/* Back to top */
+const up = $("#up");
+up.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+addEventListener("scroll", () => up.classList.toggle("show", scrollY > 600), { passive: true });
+
+/* Hide the nav bar when scrolling down, show it when scrolling up */
+const topBar = $(".top");
+let previousY = scrollY;
+addEventListener("scroll", () => {
+  const y = Math.max(scrollY, 0);
+  if (Math.abs(y - previousY) < 6) return;
+  const menuOpen = $("#menu").classList.contains("show");
+  topBar.classList.toggle("hide", y > previousY && y > 100 && !menuOpen);
+  previousY = y;
+}, { passive: true });
