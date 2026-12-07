@@ -28,7 +28,7 @@
       <div class="wrap">
         <div>
           <h1>The Hangul <em>Reader</em></h1>
-          <p>Ten short lessons that take you from your first letter to your first full sentence. Published by Oratorix.</p>
+          <p><span id="lessonCount">81</span> short lessons that take you from your first letter to everyday conversation. Published by Oratorix.</p>
           <button class="btn" id="openBtn">Open the book</button>
         </div>
         <div class="stage">
@@ -77,6 +77,12 @@
       <div class="wrap">
         <div class="chap">The chapters</div>
         <h2>Read it in order</h2>
+        <div class="finder">
+          <label for="find">Find a class
+            <input id="find" type="search" placeholder="Try family, restaurant or 62" autocomplete="off">
+          </label>
+        </div>
+        <p id="noMatch" class="note" hidden aria-live="polite"></p>
         <div id="chapterList"></div>
       </div>
     </section>
@@ -212,6 +218,7 @@
   <button id="up" type="button" aria-label="Back to top">↑</button>
 
   <script src="js/data.js"></script>
+  <script src="js/courses.js"></script>
   <script src="js/reader.js"></script>
 </body>
 </html>

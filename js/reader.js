@@ -33,7 +33,8 @@ files.forEach(f => {
     .catch(() => li.append(" — author and licence on the file page"));
 });
 
-/* Lessons: uses `reads` from js/data.js, with a fallback */
+/* Lessons: classes 1-10 come from `reads` (js/data.js, with a fallback).
+   Classes 11+ come from `newReads` (js/courses.js). Existing records always win. */
 const fallback = [
   "01_Hangul_and_Syllable.pdf|Hangul and Syllables",
   "02_Consonants.pdf|Consonants",
@@ -50,33 +51,274 @@ const fallback = [
   return { id: "rd" + (i + 1), sec: "Korean", cls: i + 1, title, pdf: `pdf/Korean/${f}` };
 });
 
-const lessons = (typeof reads !== "undefined" ? reads : fallback)
+const baseReads = typeof reads !== "undefined" ? reads : fallback;
+const extraReads = typeof newReads !== "undefined" ? newReads : [];
+const seenId = new Set();
+const seenCls = new Set();
+
+const lessons = [...baseReads, ...extraReads]
   .filter(r => r.sec === "Korean")
+  .filter(r => {
+    if (seenId.has(r.id) || seenCls.has(r.cls)) return false; // no duplicates
+    seenId.add(r.id);
+    seenCls.add(r.cls);
+    return true;
+  })
   .sort((a, b) => a.cls - b.cls);
 
+/* display-names:start */
+/* Titles are generated from the database identifier. The identifier itself is never changed. */
+const SMALL = new Set(["and", "in", "of", "the", "to", "at", "for", "a", "an", "on", "or"]);
+const KEEP = { tv: "TV", wh: "Wh" };
+const FIXES = {
+  11: "Sentence Structure – Present Tense",
+  72: "Korean Conversation for Pre-Intermediate"
+}; // punctuation that cannot be derived from underscores
+
+const titleCase = s =>
+  s
+    .split(" ")
+    .map((w, i) => {
+      const l = w.toLowerCase();
+      if (KEEP[l]) return KEEP[l];
+      if (i && SMALL.has(l)) return l;
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    })
+    .join(" ");
+
+function parseName(name, cls) {
+  const rest = name.replace(/\.pdf$/i, "").replace(/^\d+_/, "");
+  const m = rest.match(/^Unit_(\d+)_(.+)$/);
+  return { unit: m ? +m[1] : cls, title: FIXES[cls] || titleCase((m ? m[2] : rest).replace(/_/g, " ")) };
+}
+/* display-names:end */
+
+lessons.forEach(l => {
+  l.name = l.name || (l.pdf || "").split("/").pop().replace(/\.pdf$/i, "");
+  const p = parseName(l.name, l.cls);
+  l.unit = p.unit;
+  l.label = l.title || p.title;
+});
+
+/* Card art: [main glyph, floating extras, short description]. Colours come from the class number. */
+const ART = {
+  1: ["한", ["ㄱ", "ㅏ", "글"], "How Hangul letters sound and join into syllable blocks."],
+  2: ["ㄱ", ["ㄴ", "ㅁ", "ㅅ"], "The consonants and the sounds they make."],
+  3: ["ㅏ", ["ㅜ", "ㅣ", "ㅗ"], "The vowels, from ㅏ to ㅣ, and how they sound."],
+  4: ["ㄲ", ["ㅃ", "ㅆ", "ㅘ"], "Tense consonants and the W-glide vowels."],
+  5: ["📘", ["✏️", "🔧"], "The grammar you need, summarised on a few pages."],
+  6: ["👋", ["💬", "🙏"], "Greetings, thanks and other phrases you'll use every day."],
+  7: ["🔢", ["5️⃣", "🔟"], "Count and read numbers in Korean."],
+  8: ["📅", ["⏰", "🕒"], "Tell the time and say dates."],
+  9: ["🙋", ["👥", "💬"], "I, you, he, she and the other pronouns."],
+  10: ["🧱", ["➡️", "📝"], "How words line up in a Korean sentence."],
+  11: ["🧩", ["▶️", "📝"], "Build simple sentences in the present tense."],
+  12: ["🔀", ["🏃", "⚡"], "Verbs that change their endings in unexpected ways."],
+  13: ["✍️", ["💡", "📝"], "Practise forming your own sentences."],
+  14: ["❓", ["👀", "🕒", "📍"], "Who, what, where, when, why and how."],
+  15: ["📚", ["🔤", "🧠"], "Everyday words to build your first vocabulary."],
+  16: ["👨‍👩‍👧‍👦", ["🏠", "💞"], "Names for relatives and family members."],
+  17: ["👗", ["👕", "👒", "👜"], "Name what people wear, from shirts to bags."],
+  18: ["🎨", ["🔴", "🟡", "🔵"], "Learn the colours and use them to describe things."],
+  19: ["🍎", ["🥕", "🍇", "🥬"], "Fruit and vegetables you'll meet at a market."],
+  20: ["🥩", ["🐟", "🍗"], "Words for meat, fish and seafood."],
+  21: ["🍵", ["🥤", "🍲", "🍚"], "Drinks and the dishes on a Korean table."],
+  22: ["🏠", ["🛋️", "🛏️", "🚪"], "Rooms, furniture and things around the house."],
+  23: ["🧑‍🤝‍🧑", ["👩", "👨", "🧒"], "Words for people, from friends to neighbours."],
+  24: ["🏫", ["🎒", "📏", "✏️"], "Classroom objects, subjects and school life."],
+  25: ["⚽", ["🏀", "🏸", "🥋"], "Sports and the verbs that go with them."],
+  26: ["🚌", ["🚇", "🚲", "🚕"], "Buses, trains, taxis and other ways to get around."],
+  27: ["🏙️", ["🏪", "🏥", "🏦"], "Shops, stations and other places in town."],
+  28: ["🐶", ["🐱", "🐰", "🐯"], "Pets, farm animals and wild animals."],
+  29: ["📗", ["✅", "🔤"], "The first set of essential grammar patterns."],
+  30: ["🌟", ["😊", "📏", "🌈"], "Describe things with Korean adjectives."],
+  31: ["⏪", ["🏃", "📖"], "Verb forms and how to talk about the past."],
+  32: ["🔗", ["는", "가", "를"], "The small markers that show a word's role."],
+  33: ["⛓️", ["에서", "으로", "까지"], "Particles for place, direction and more."],
+  34: ["💪", ["✔️", "🚫"], "Say what you can and cannot do."],
+  35: ["💬", ["🗣️", "👥"], "Short conversations for your first weeks."],
+  36: ["🤝", ["👋", "🙂"], "Introduce yourself and greet new people."],
+  37: ["🪪", ["🏷️", "🙂"], "Share your name, age and where you're from."],
+  38: ["🤗", ["👋", "🕒"], "Greet people you've met before."],
+  39: ["📇", ["📞", "🎂"], "Talk about your job, home and contact details."],
+  40: ["🧾", ["💼", "🏙️"], "Add more detail about who you are."],
+  41: ["👍", ["👎", "❤️"], "Say what you like and don't like."],
+  42: ["👪", ["💬", "❤️"], "Describe your family to someone new."],
+  43: ["🧑‍🦰", ["👓", "💇"], "Describe how people look."],
+  44: ["🎡", ["🛍️", "🎬", "🌳"], "Chat about what you do on weekends."],
+  45: ["🧠", ["📚", "🔤"], "A second set of useful words to learn."],
+  46: ["🖐️", ["👁️", "👂", "🦵"], "Name the parts of the body."],
+  47: ["🩺", ["💊", "🏥", "🤒"], "Say how you feel and talk about health."],
+  48: ["🌻", ["🐛", "🌳", "🦋"], "Plants, insects and life in the garden."],
+  49: ["⛅", ["🏔️", "🌊", "🌧️"], "Weather, landscapes and natural features."],
+  50: ["🚗", ["🛣️", "🚦", "⛽"], "Cars, roads and driving vocabulary."],
+  51: ["💼", ["🖥️", "📎", "🏢"], "Offices, jobs and everyday work talk."],
+  52: ["🍳", ["🧺", "🏡", "👨‍👩‍👧"], "Home routines and family life."],
+  53: ["📺", ["🎬", "🎤", "🍿"], "Shows, films and ways to relax."],
+  54: ["🎩", ["🙇", "📜"], "Choose between casual and polite speech."],
+  55: ["🏛️", ["👔", "🪜"], "How age and rank shape the way you speak."],
+  56: ["🙇", ["🙏", "✨"], "Respectful forms for people you honour."],
+  57: ["🧑‍💼", ["🙇", "💬"], "Honorifics in real situations."],
+  58: ["✈️", ["🧳", "🗺️", "🛂"], "Key phrases for getting around Korea."],
+  59: ["🚇", ["🎫", "🚌", "🚕"], "Ask about routes, tickets and stops."],
+  60: ["🏨", ["🛎️", "🔑", "🛏️"], "Check in, ask for a room and solve problems."],
+  61: ["🛍️", ["💳", "🏬", "🏷️"], "Ask prices, compare items and pay."],
+  62: ["🍜", ["🥘", "🥢", "🍽️"], "Order food and ask for the bill."],
+  63: ["🏯", ["📸", "🗺️", "⛩️"], "Ask about sights, tickets and directions."],
+  64: ["🚆", ["🎫", "🚉", "🧭"], "Buy tickets and find the right platform."],
+  65: ["📙", ["✅", "🔤"], "The next set of essential grammar patterns."],
+  66: ["⏳", ["⏪", "⏩"], "Past, present and future verb forms."],
+  67: ["🔗", ["그리고", "그래서"], "Join ideas with particles and connecting words."],
+  68: ["🕐", ["📅", "⌛"], "Say when things happen."],
+  69: ["📝", ["🌠", "🧭"], "Say what you must do, wish for or have done."],
+  70: ["🎯", ["🧭", "➡️"], "Say what you plan to do and why."],
+  71: ["🙏", ["💬", "🤝"], "Ask politely and make suggestions."],
+  72: ["🗣️", ["💬", "📈"], "Longer conversations for growing speakers."],
+  73: ["🌦️", ["☀️", "🌧️", "❄️"], "Talk about rain, sun, snow and seasons."],
+  74: ["🌅", ["🌙", "🪥", "⏰"], "Describe your daily routine."],
+  76: ["🎸", ["📚", "🎮", "🧶"], "Talk about what you enjoy in your free time."],
+  77: ["😄", ["🧠", "💛"], "Describe your own and others' personalities."],
+  78: ["🥰", ["😠", "😢", "😴"], "Say how you feel."],
+  79: ["🏊", ["🎹", "🍳", "💪"], "Say what you can do and how well."],
+  80: ["🌠", ["💭", "🙌"], "Share your hopes and what you want."],
+  81: ["🏖️", ["🎉", "🚲"], "Describe what you did or will do at the weekend."],
+  82: ["📅", ["🤝", "⏰", "📍"], "Suggest times, places and plans with friends."]
+};
+
+/* Chapters keep their three-part structure; each part is split into topic groups by class number. */
 const parts = [
-  { n: "I", name: "Letters & sounds", ids: [1, 2, 3, 4], text: "Start here: how letters sound and join into blocks.", photo: "Hunminjeongum.jpg" },
-  { n: "II", name: "Grammar & phrases", ids: [5, 6, 7], text: "Grammar, basic phrases and numbers.", photo: "Q12601204 Seoul Library A01.jpg" },
-  { n: "III", name: "Daily sentences", ids: [8, 9, 10], text: "Time and dates, pronouns and sentence structure.", photo: "Namdaemun Market Alley.jpg" }
+  {
+    n: "I", name: "Letters & sounds",
+    text: "Start here: how letters sound and join into blocks.",
+    photo: "Hunminjeongum.jpg",
+    groups: [{ name: "Letters and sounds", r: [[1, 4]] }]
+  },
+  {
+    n: "II", name: "Grammar & phrases",
+    text: "Grammar, basic phrases and numbers, then sentence patterns, particles and polite speech.",
+    photo: "Q12601204 Seoul Library A01.jpg",
+    groups: [
+      { name: "Grammar, phrases and numbers", r: [[5, 7]] },
+      { name: "Sentence patterns", r: [[11, 14]] },
+      { name: "Essential grammar, level 1", r: [[29, 34]] },
+      { name: "Formality and honorifics", r: [[54, 57]] },
+      { name: "Essential grammar, level 2", r: [[65, 71]] }
+    ]
+  },
+  {
+    n: "III", name: "Daily sentences",
+    text: "Time and dates, pronouns and sentence structure, then vocabulary, conversation and travel.",
+    photo: "Namdaemun Market Alley.jpg",
+    groups: [
+      { name: "Time, pronouns and sentences", r: [[8, 10]] },
+      { name: "Vocabulary builder", r: [[15, 28]] },
+      { name: "Conversation for beginners", r: [[35, 45]] },
+      { name: "Everyday life", r: [[46, 53]] },
+      { name: "Travel Korean", r: [[58, 64]] },
+      { name: "Pre-intermediate conversation", r: [[72, 82]] }
+    ]
+  }
 ];
 
-parts.forEach(p => (p.items = lessons.filter(l => p.ids.includes(l.cls))));
+const inRanges = (n, rs) => rs.some(([a, b]) => n >= a && n <= b);
+parts.forEach(p => p.groups.forEach(g => (g.items = [])));
+lessons.forEach(l => {
+  let g = null;
+  parts.some(p => (g = p.groups.find(x => inRanges(l.cls, x.r))));
+  if (!g) {
+    // A class outside every range still shows up, at the end of chapter III
+    const last = parts[2];
+    g = last.groups.find(x => x.name === "More lessons") || (last.groups.push({ name: "More lessons", r: [], items: [] }), last.groups.at(-1));
+  }
+  g.items.push(l);
+});
+parts.forEach(p => (p.items = p.groups.flatMap(g => g.items)));
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+function card(l) {
+  const a = ART[l.cls] || ["📖", ["✦"], "Open this lesson."];
+  const label = esc(l.label);
+  const search = esc(`unit ${l.unit} class ${l.cls} ${l.label} ${a[2]}`.toLowerCase());
+  return `<li><a class="course" href="${encodeURI(l.pdf)}" target="_blank" rel="noopener" data-id="${esc(l.id)}" data-name="${esc(l.name)}" data-search="${search}" style="--h:${(l.cls * 47) % 360}">
+    <span class="art" role="img" aria-label="Illustration for ${label}">
+      <span class="glyph" aria-hidden="true">${a[0]}</span>${a[1].map((e, i) => `<span class="bit b${i + 1}" aria-hidden="true">${e}</span>`).join("")}
+    </span>
+    <div class="cbody">
+      <span class="num">Class ${l.cls}</span>
+      <h4><span class="u">Unit ${l.unit}:</span> ${label}</h4>
+      <p class="desc">${esc(a[2])}</p>
+      <span class="go">Open class</span>
+    </div>
+  </a></li>`;
+}
 
 $("#chapterList").innerHTML = parts
   .map(
-    p => `<div class="chapter reveal">
-      <figure><img src="${url(p.photo, 960)}" alt="" loading="lazy"><figcaption>Part ${p.n}</figcaption></figure>
-      <div>
-        <div class="chap">Chapter ${p.n}</div>
-        <h3>${p.name}</h3>
-        <p>${p.text}</p>
-        <ul class="lessons">${p.items
-          .map(l => `<li><a href="${encodeURI(l.pdf)}" target="_blank" data-id="${l.id}"><span>${l.cls}</span>${l.title}</a></li>`)
-          .join("")}</ul>
+    p => `<div class="part">
+      <div class="chapter reveal">
+        <figure><img src="${url(p.photo, 960)}" alt="" loading="lazy"><figcaption>Part ${p.n}</figcaption></figure>
+        <div>
+          <div class="chap">Chapter ${p.n}</div>
+          <h3>${p.name}</h3>
+          <p>${p.text}</p>
+          <p class="count">${p.items.length} classes</p>
+        </div>
       </div>
+      ${p.groups
+        .filter(g => g.items.length)
+        .map(g => `<div class="group"><h4 class="gname">${g.name} <small>${g.items.length}</small></h4><ul class="courses">${g.items.map(card).join("")}</ul></div>`)
+        .join("")}
     </div>`
   )
   .join("");
+
+$("#lessonCount").textContent = lessons.length;
+
+/* Find a class by title, topic or number */
+const find = $("#find");
+const none = $("#noMatch");
+find.oninput = () => {
+  const q = find.value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll(".course").forEach(a => {
+    const ok = !q || a.dataset.search.includes(q);
+    a.parentElement.hidden = !ok;
+    if (ok) shown++;
+  });
+  document.querySelectorAll(".group").forEach(g => (g.hidden = !g.querySelector(".courses > li:not([hidden])")));
+  document.querySelectorAll(".part").forEach(p => (p.hidden = !p.querySelector(".courses > li:not([hidden])")));
+  none.hidden = shown > 0;
+  none.textContent = `No class matches “${find.value.trim()}”. Try a topic such as family or restaurant, or a class number.`;
+};
+
+/* Subtle 3D tilt on cards (pointer devices only) */
+if (matchMedia("(hover:hover) and (prefers-reduced-motion:no-preference)").matches) {
+  const list = $("#chapterList");
+  let raf;
+  const reset = c => ["--rx", "--ry", "--px", "--py", "--mx", "--my"].forEach(v => c.style.removeProperty(v));
+  list.addEventListener("pointermove", e => {
+    const c = e.target.closest(".course");
+    if (!c) return;
+    const { clientX, clientY } = e;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const r = c.getBoundingClientRect();
+      const x = (clientX - r.left) / r.width;
+      const y = (clientY - r.top) / r.height;
+      c.style.setProperty("--ry", ((x - 0.5) * 14).toFixed(2) + "deg");
+      c.style.setProperty("--rx", ((0.5 - y) * 12).toFixed(2) + "deg");
+      c.style.setProperty("--px", (x - 0.5).toFixed(3));
+      c.style.setProperty("--py", (y - 0.5).toFixed(3));
+      c.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+      c.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+    });
+  });
+  list.addEventListener("pointerout", e => {
+    const c = e.target.closest(".course");
+    if (c && !c.contains(e.relatedTarget)) reset(c);
+  });
+}
 
 /* Progress: shares "rdDone" with the app */
 function progress() {
@@ -109,12 +351,12 @@ function bars(el, note, data, max) {
   };
 }
 
-bars(
-  "#partBars",
-  "#partNote",
-  parts.map(p => [p.name, p.items.length, p.items.map(l => l.title).join(", ")]),
-  4
-);
+const partData = parts.map(p => [
+  p.name,
+  p.items.length,
+  p.groups.filter(g => g.items.length).map(g => `${g.name} (${g.items.length})`).join(", ")
+]);
+bars("#partBars", "#partNote", partData, Math.max(...partData.map(d => d[1])));
 
 bars(
   "#jamo",
