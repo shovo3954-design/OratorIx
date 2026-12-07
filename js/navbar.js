@@ -67,3 +67,38 @@
   onScroll();
 })();
 
+/* Learn dropdown (Words + Verbs). Works like the Practise dropdown.
+   Only handles #learn-dd-btn / #learn-dd-menu; your app.js and navbar.js are not touched. */
+(() => {
+  const btn  = document.getElementById('learn-dd-btn');
+  const menu = document.getElementById('learn-dd-menu');
+  if (!btn || !menu) return;
+
+  const set = (open) => {
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+  };
+
+  btn.addEventListener('click', () => {
+    const open = menu.hidden;
+    set(open);
+    if (open) {                                   // close Practise if it is open
+      const pm = document.getElementById('dd-menu');
+      const pb = document.getElementById('dd-btn');
+      if (pm && !pm.hidden) { pm.hidden = true; if (pb) pb.setAttribute('aria-expanded', 'false'); }
+    }
+  });
+
+  // choosing Words or Verbs closes the menu (app.js still opens the page)
+  menu.addEventListener('click', () => set(false));
+
+  // click outside or press Escape closes it
+  document.addEventListener('click', (e) => {
+    if (!menu.hidden && !e.target.closest('#learn-dd-menu, #learn-dd-btn')) set(false);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+
+  // opening Practise closes Learn
+  const pb = document.getElementById('dd-btn');
+  if (pb) pb.addEventListener('click', () => set(false));
+})();
