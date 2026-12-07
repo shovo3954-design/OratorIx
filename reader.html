@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Hangul Reader · Oratorix</title>
+  <meta name="description" content="A book-inspired Korean reading library by Oratorix.">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/reader.css">
+</head>
+<body>
+  <nav>
+    <div class="wrap">
+      <a class="logo" href="#cover">Oratorix</a>
+      <button id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
+      <ul id="menu">
+        <li><a href="#intro">Preface</a></li>
+        <li><a href="#chapters">Chapters</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#data">Insights</a></li>
+        <li><a href="#build">3D Lab</a></li>
+        <li><a href="index.html">Back to app</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <header class="hero" id="cover">
+      <div class="wrap">
+        <div>
+          <h1>The Hangul <em>Reader</em></h1>
+          <p>Ten short lessons that take you from your first letter to your first full sentence. Published by Oratorix.</p>
+          <button class="btn" id="openBtn">Open the book</button>
+        </div>
+        <div class="stage">
+          <button class="book" id="book" aria-label="Open the book">
+            <span class="back leather"></span>
+            <span class="spine leather">ORATORIX</span>
+            <span class="fore edge"></span>
+            <span class="top"></span>
+            <span class="bottom"></span>
+            <span class="sheet">
+              <b>Contents</b>
+              <i>I. Letters &amp; sounds</i>
+              <i>II. Building sentences</i>
+              <i>III. Everyday Korean</i>
+            </span>
+            <span class="hinge">
+              <span class="cover leather">
+                <small>ORATORIX LIBRARY</small>
+                <b>한글</b>
+                <strong>The Hangul Reader</strong>
+                <small>A KOREAN PRIMER</small>
+              </span>
+              <span class="inside"></span>
+            </span>
+          </button>
+          <div class="hint">Click the cover to open it</div>
+        </div>
+      </div>
+    </header>
+
+    <section id="intro">
+      <div class="wrap split">
+        <figure class="tall reveal">
+          <img data-photo="Gyeonghoeru (Royal Banquet Hall) at Gyeongbokgung Palace, Seoul.jpg" alt="Gyeonghoeru pavilion at Gyeongbokgung Palace">
+          <figcaption>Gyeonghoeru, Gyeongbokgung Palace</figcaption>
+        </figure>
+        <div class="reveal">
+          <div class="chap">Preface</div>
+          <h2>An alphabet made to be learned</h2>
+          <p class="drop">King Sejong created the Korean alphabet in 1443 and had it published in 1446 in a document called Hunminjeongeum. Its purpose was to give ordinary people a script they could learn. Letters are grouped into square syllable blocks, so once you know the pieces you can sound out a sign, a menu or a name.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="chapters">
+      <div class="wrap">
+        <div class="chap">The chapters</div>
+        <h2>Read it in order</h2>
+        <div id="chapterList"></div>
+      </div>
+    </section>
+
+    <section id="gallery" class="dark">
+      <div class="wrap">
+        <div class="chap">Plates</div>
+        <h2>Where the letters live</h2>
+        <div class="grid">
+          <figure><img data-photo="Traditional hanok houses at golden hour in Bukchon Hanok Village in Seoul.jpg" alt="Hanok houses at golden hour"><figcaption>Bukchon at golden hour</figcaption></figure>
+          <figure><img data-photo="Myeong-dong street by night.JPG" alt="Myeong-dong street at night"><figcaption>Myeong-dong by night</figcaption></figure>
+          <figure><img data-photo="Namdaemun Market Alley.jpg" alt="Alley in Namdaemun Market"><figcaption>Namdaemun Market</figcaption></figure>
+          <figure><img data-photo="Bukchon-ro 11-gil street with hanok houses at sunrise in Bukchon Hanok Village Seoul.jpg" alt="Bukchon street at sunrise"><figcaption>Bukchon-ro at sunrise</figcaption></figure>
+          <figure><img data-photo="Q12601204 Seoul Library A01.jpg" alt="Main door of Seoul Library"><figcaption>Seoul Library</figcaption></figure>
+          <figure><img data-photo="Flowery alley lined with hanok houses and red rosebush in Bukchon Hanok Village Seoul.jpg" alt="Hanok alley with a rosebush"><figcaption>A Bukchon alley</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="data" class="dark">
+      <div class="wrap">
+        <div class="chap">Data &amp; insights</div>
+        <h2>The shape of your study</h2>
+        <div class="panels">
+          <div class="glass">
+            <h3>Your progress</h3>
+            <div class="donut" id="donut"><b id="pct">0%</b></div>
+            <p class="note" id="progress"></p>
+          </div>
+          <div class="glass bars">
+            <h3>Lessons by part</h3>
+            <div id="partBars"></div>
+            <p class="note" id="partNote" aria-live="polite">Select a bar for details.</p>
+          </div>
+          <div class="glass bars">
+            <h3>Letters in Hangul</h3>
+            <div id="jamo"></div>
+            <p class="note" id="jamoNote" aria-live="polite">19 consonants and 21 vowels. Select a bar.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="build" class="dark">
+      <div class="wrap">
+        <div class="chap">3D lab</div>
+        <div class="builder">
+          <div>
+            <h2>Build a syllable</h2>
+            <p class="note">19 first consonants × 21 vowels × 28 endings (including none) = 11,172 possible blocks.</p>
+            <label>First consonant<select id="c"></select></label>
+            <label>Vowel<select id="v"></select></label>
+            <label>Ending<select id="f"></select></label>
+          </div>
+          <div class="scene">
+            <div class="cube" id="cube" aria-live="polite">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="highlights">
+      <div class="wrap">
+        <div class="chap">Highlights</div>
+        <h2>Three things to remember</h2>
+        <div class="cards">
+          <article class="card reveal">
+            <figure><img data-photo="Hunminjeongum.jpg" alt="Page of the Hunminjeongeum"></figure>
+            <div>
+              <h3>✦ A recorded beginning</h3>
+              <p>The 1446 text sets out the new letters and why they were made.</p>
+            </div>
+          </article>
+          <article class="card reveal">
+            <figure><img data-photo="Myeong-dong street by night.JPG" alt="Shop signs in Myeong-dong"></figure>
+            <div>
+              <h3>◫ Blocks, not strings</h3>
+              <p>Each syllable has a first consonant and a vowel, with an optional ending.</p>
+            </div>
+          </article>
+          <article class="card reveal">
+            <figure><img data-photo="Namdaemun Market Alley.jpg" alt="Market alley"></figure>
+            <div>
+              <h3>→ Verbs come last</h3>
+              <p>Korean usually orders a sentence as subject, object, then verb.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="end">
+      <img data-photo="Bukchon-ro 11-gil street with hanok houses at sunrise in Bukchon Hanok Village Seoul.jpg" alt="">
+      <div class="wrap reveal">
+        <h2>Turn one page today</h2>
+        <p>Open the next unread lesson and give it ten quiet minutes.</p>
+        <a class="btn" id="next" target="_blank" href="#chapters">Continue reading</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav aria-label="Footer">
+        <a href="#cover">Cover</a>
+        <a href="#chapters">Chapters</a>
+        <a href="#data">Insights</a>
+        <a href="index.html">Oratorix app</a>
+      </nav>
+      <p>References: <a href="https://en.wikipedia.org/wiki/Hunminjeongeum">Hunminjeongeum</a> · <a href="https://en.wikipedia.org/wiki/Hangul">Hangul</a></p>
+      <p>Photographs from Wikimedia Commons:</p>
+      <ul id="credits"></ul>
+      <p>© 2026 Oratorix</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/reader.js"></script>
+</body>
+</html>

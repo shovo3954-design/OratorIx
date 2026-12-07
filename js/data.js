@@ -3327,10 +3327,3 @@ const CLASS_NAMES = {
     }
   }
 };
-
-// Reading Library PDF Data
-const reads = [
-  { id: "rd1", sec: "Korean", cls: 1, title: "Class 1: Intro to Hangul", pdf: "pdfs/class1.pdf" },
-  { id: "rd2", sec: "Korean", cls: 2, title: "Class 2: Basic Greetings", pdf: "pdfs/class2.pdf" },
-  { id: "rd3", sec: "Korean", cls: 3, title: "Class 3: Action Verbs", pdf: "pdfs/class3.pdf" }
-];

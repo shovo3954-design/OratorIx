@@ -470,3 +470,4 @@ body[data-lang="ko"] .hxd-play{margin-top:0;background:var(--surface2);border-ra
   /* shorter header on phones: logo + language on one row, tabs below, CTA hidden (the hero has one) */
   .top{padding:8px 12px;gap:6px}.hsearch{position:static}.sbox{left:12px;right:12px;width:auto}.ddmenu{left:auto;right:0}.brand{font-size:1.2rem}.tab{padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
