@@ -1,5 +1,7 @@
 // ===== 3D SEARCH RESULT CARD =====
 (() => {
+function start() {
+  console.log("card3d: loaded");
   const style = document.createElement("style");
   style.textContent = `
   .c3d{border:2px solid transparent!important;border-radius:28px!important;
@@ -30,15 +32,12 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canHover = matchMedia("(hover: hover)").matches;
 
-  // Find the popup card: climb from its "Loop" button to the first rounded box
+  // Find the card: climb from its "Loop" button to the first rounded box
   function findCard(button) {
-    let card = null, popup = false;
     for (let el = button.parentElement; el && el !== document.body; el = el.parentElement) {
-      const s = getComputedStyle(el);
-      if (el.tagName === "DIALOG" || s.position === "fixed") popup = true;
-      if (!card && parseFloat(s.borderTopLeftRadius) >= 12) card = el;
+      if (el.tagName === "DIALOG" || parseFloat(getComputedStyle(el).borderTopLeftRadius) >= 12) return el;
     }
-    return popup ? card : null;
+    return null;
   }
 
   function tilt(card) {
@@ -57,6 +56,7 @@
   function decorate(card) {
     if (!card.classList.contains("c3d")) {
       card.classList.add("c3d");
+      console.log("card3d: applied to", card);
       if (canHover && !calm) tilt(card);
     }
     const title = card.querySelector("h1, h2, h3");
@@ -81,5 +81,10 @@
     });
   }
   new MutationObserver(scan).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "hidden"] });
+  // Also check after every click, in case the card is only re-shown
+  document.addEventListener("click", () => setTimeout(scan, 50), true);
   scan();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+else start();
 })();
