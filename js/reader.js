@@ -35,19 +35,19 @@ files.forEach(f => {
 
 /* Lessons: uses `reads` from js/data.js, with a fallback */
 const fallback = [
-  "01. Hangul_and_Syllable|Hangul and Syllables",
-  "02. Consonants|Consonants",
-  "03. Vowels|Vowels",
-  "04_Tense_Consonants|Tense Consonants & W-glides",
-  "05. Grammar_Summary|Grammar Summary",
-  "06. Basic_Phrases_Summary|Basic Phrases",
-  "08. Numbers_Summary|Numbers",
-  "09. Time_And_Date_Summary|Time and Date",
-  "10. Pronouns_Study_Guide|Pronouns",
-  "11_Sentence_Structure|Sentence Structure"
+  "01_Hangul_and_Syllable.pdf|Hangul and Syllables",
+  "02_Consonants.pdf|Consonants",
+  "03_Vowels.pdf|Vowels",
+  "04_Tense_Consonants.pdf|Tense Consonants & W-glides",
+  "05_Grammar_Summary.pdf|Grammar Summary",
+  "06_Basic_Phrases_Summary.pdf|Basic Phrases",
+  "08_Numbers_Summary.pdf|Numbers",
+  "09_Time_And_Date_Summary.pdf|Time and Date",
+  "10_Pronouns_Study_Guide.pdf|Pronouns",
+  "11_Sentence_Structure.pdf|Sentence Structure"
 ].map((s, i) => {
   const [f, title] = s.split("|");
-  return { id: "rd" + (i + 1), sec: "Korean", cls: i + 1, title, pdf: `pdf/Korean/${f}.pdf` };
+  return { id: "rd" + (i + 1), sec: "Korean", cls: i + 1, title, pdf: `pdf/Korean/${f}` };
 });
 
 const lessons = (typeof reads !== "undefined" ? reads : fallback)
@@ -194,6 +194,7 @@ new IntersectionObserver(([e]) => {
     openBtn.textContent = "Open the book";
   }
 }).observe($(".hero"));
+
 
 /* Menu + scroll effects */
 $("#burger").onclick = () => $("#burger").setAttribute("aria-expanded", $("#menu").classList.toggle("show"));
