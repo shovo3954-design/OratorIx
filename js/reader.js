@@ -489,3 +489,40 @@ addEventListener("scroll", () => {
   topBar.classList.toggle("hide", y > previousY && y > 100 && !menuOpen);
   previousY = y;
 }, { passive: true });
+
+/* In-page PDF reader: opens a lesson without the browser's file-name toolbar */
+const viewer = $("#viewer");
+const frame = $("#vFrame");
+let opener = null;
+
+function openViewer(l, from) {
+  opener = from || null;
+  $("#vTitle").textContent = `Unit ${l.unit}: ${l.label}`;
+  $("#vNew").href = encodeURI(l.pdf);
+  frame.src = encodeURI(l.pdf) + "#toolbar=0&navpanes=0&view=FitH";
+  viewer.classList.remove("slim");
+  viewer.hidden = false;
+  document.body.classList.add("reading");
+  $("#vClose").focus();
+}
+
+function closeViewer() {
+  viewer.hidden = true;
+  frame.removeAttribute("src");
+  document.body.classList.remove("reading");
+  if (opener) opener.focus();
+}
+
+document.addEventListener("click", e => {
+  const a = e.target.closest("a.course, #next");
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  const l = lessons.find(x => encodeURI(x.pdf) === a.getAttribute("href"));
+  if (!l) return;
+  e.preventDefault();
+  openViewer(l, a);
+});
+
+$("#vClose").onclick = $("#vClose2").onclick = closeViewer;
+$("#vHide").onclick = () => { viewer.classList.add("slim"); $("#vShow").focus(); };
+$("#vShow").onclick = () => { viewer.classList.remove("slim"); $("#vHide").focus(); };
+addEventListener("keydown", e => { if (e.key === "Escape" && !viewer.hidden) closeViewer(); });

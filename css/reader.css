@@ -583,7 +583,7 @@ summary { cursor: pointer; }
 .num { align-self: flex-start; padding: 2px 10px; border-radius: 20px; background: rgba(255, 184, 77, 0.16); color: var(--amber); font-weight: 700; font-size: 0.78rem; }
 .course h4 { font: 700 1.08rem/1.3 var(--serif); color: #fff; overflow-wrap: anywhere; }
 .course h4 .u { display: block; margin-bottom: 2px; color: #a9ecff; font: 600 0.85rem var(--sans); }
-.desc { margin-bottom: 6px; color: var(--muted); font-size: 0.88rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.desc { margin-bottom: 6px; color: var(--muted); font-size: 0.88rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .go {
   display: inline-flex;
   align-items: center;
@@ -614,7 +614,22 @@ summary { cursor: pointer; }
   .cbody { padding: 12px; gap: 6px; }
   .course { border-radius: 20px; }
   .course h4 { font-size: 0.95rem; }
-  .desc { -webkit-line-clamp: 3; line-clamp: 3; font-size: 0.82rem; }
+  .desc { -webkit-line-clamp: 3; font-size: 0.82rem; }
   .go { padding: 0 14px; }
 }
 @media (max-width: 340px) { .courses { grid-template-columns: 1fr; } }
+
+/* ===== In-page PDF reader ===== */
+#viewer { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; height: 100dvh; background: var(--bg); }
+.vbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.vbar strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 1rem var(--serif); }
+.vbtn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid #ffffff33; border-radius: 12px; background: var(--surface2); color: #fff; font: 600 0.9rem var(--sans); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.vbtn:hover { background: #26305a; }
+.vclose { background: var(--amber); border-color: var(--amber); color: #1c1204; }
+.vclose:hover { background: #ffc766; }
+#vFrame { flex: 1; width: 100%; border: 0; background: #fff; }
+.vfloat { display: none; position: absolute; top: 10px; right: 14px; gap: 8px; z-index: 1; }
+#viewer.slim .vbar { display: none; }
+#viewer.slim .vfloat { display: flex; }
+body.reading { overflow: hidden; }
+@media (max-width: 520px) { #vNew { display: none; } .vbar { gap: 6px; padding: 6px 8px; } .vbtn { padding: 0 10px; } }

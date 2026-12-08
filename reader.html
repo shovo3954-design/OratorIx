@@ -215,6 +215,20 @@
     </div>
   </footer>
 
+  <div id="viewer" role="dialog" aria-modal="true" aria-labelledby="vTitle" hidden>
+    <div class="vbar">
+      <strong id="vTitle"></strong>
+      <a id="vNew" class="vbtn" target="_blank" rel="noopener">Open in new tab</a>
+      <button id="vHide" class="vbtn" type="button">Hide bar</button>
+      <button id="vClose" class="vbtn vclose" type="button">Close ✕</button>
+    </div>
+    <div class="vfloat">
+      <button id="vShow" class="vbtn" type="button">Show bar</button>
+      <button id="vClose2" class="vbtn vclose" type="button">Close ✕</button>
+    </div>
+    <iframe id="vFrame" title="Lesson PDF"></iframe>
+  </div>
+
   <button id="up" type="button" aria-label="Back to top">↑</button>
 
   <script src="js/data.js"></script>
