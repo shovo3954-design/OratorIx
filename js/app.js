@@ -110,7 +110,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { setDD(fals
 function cats() { return [...new Set(words.map(w => w.category).filter(Boolean))].sort(); }
 /* ----- PICKER: choose a section (Mixed vocabulary, Noun, Pronoun...) then a class. Used by Learn, Flashcards and Quiz ----- */
 const cl = w => w.cls || 1; // a word with no class is in Class 1
-const SECTIONS = ["Mixed vocabulary", "Noun", "Pronoun", "Adjective", "Adverb", "Preposition", "Conjunction", "Interjection", "Phrase", "Number"]; // "Number" shows in Korean only
+const SECTIONS = ["Course Vocab", "Mixed vocabulary", "Noun", "Pronoun", "Adjective", "Adverb", "Preposition", "Conjunction", "Interjection", "Phrase", "Number"]; // "Number" shows in Korean only
 const sec = w => w.section || "Mixed vocabulary"; // a word with no section is in Mixed vocabulary
 const wordClassName = (s, n) => (typeof CLASS_NAMES !== "undefined" && CLASS_NAMES[lang]?.[s]?.[n]) || ""; // topic name of a class (from CLASS_NAMES in data.js)
 /* ----- LIST PICKER helpers: a vertical list of sections; the chosen one opens its classes underneath ----- */
@@ -717,8 +717,8 @@ $("#vq-fb").onclick = e => { const b = e.target.closest("[data-vsay]"); if (!b) 
 /* ===== 5d. PATH PAGE: a colorful path of classes (one round button per class) ===== */
 const PATH = { kind: "word", group: "", back: "learn", act: "" }; // act = "" for Learn, or flash / quiz / game / speak for the Practise pages
 const ACTNAME = { flash: "Flashcards", quiz: "Quiz", game: "Game", speak: "Speak" };
-const PATHCOL = { "Mixed vocabulary": "#0d9488", Noun: "#2563eb", Pronoun: "#7c3aed", Adjective: "#ea580c", Adverb: "#db2777", Preposition: "#0891b2", Conjunction: "#ca8a04", Interjection: "#dc2626", Phrase: "#4f46e5", Number: "#65a30d", Beginner: "#f0604f", Intermediate: "#9333ea", Advanced: "#0284c7" };
-const PATHICON = { "Mixed vocabulary": "🌈", Noun: "🏷️", Pronoun: "👤", Adjective: "🎨", Adverb: "🚀", Preposition: "🔗", Conjunction: "🧩", Interjection: "💥", Phrase: "💬", Number: "🔢", Beginner: "🌱", Intermediate: "🌿", Advanced: "🌳" };
+const PATHCOL = { "Course Vocab": "#c026d3", "Mixed vocabulary": "#0d9488", Noun: "#2563eb", Pronoun: "#7c3aed", Adjective: "#ea580c", Adverb: "#db2777", Preposition: "#0891b2", Conjunction: "#ca8a04", Interjection: "#dc2626", Phrase: "#4f46e5", Number: "#65a30d", Beginner: "#f0604f", Intermediate: "#9333ea", Advanced: "#0284c7" };
+const PATHICON = { "Course Vocab": "🎓", "Mixed vocabulary": "🌈", Noun: "🏷️", Pronoun: "👤", Adjective: "🎨", Adverb: "🚀", Preposition: "🔗", Conjunction: "🧩", Interjection: "💥", Phrase: "💬", Number: "🔢", Beginner: "🌱", Intermediate: "🌿", Advanced: "🌳" };
 // the emoji inside a class button comes from the class name (edit the words here to change an emoji)
 const EMOJI_RULES = [[/emergenc/i, "🚨"], [/greeting|goodbye/i, "👋"], [/polite|apolog/i, "🙏"], [/respons|conversation|talk|listen/i, "💬"], [/think|know/i, "🧠"], [/office|public/i, "🏛️"], [/people|family/i, "👪"], [/body|health/i, "🩺"], [/cloth|accessor|wear/i, "👕"], [/food|dining|cook|drink/i, "🍜"], [/difficult|quality|condition|compar|situation/i, "⚖️"], [/shop|money|buy|price/i, "🛍️"], [/weather|sense/i, "🌦️"], [/media|tech/i, "📱"], [/transport/i, "🚌"], [/fruit|vegetable/i, "🍎"], [/nature|landscape/i, "🌳"], [/kitchen|table/i, "🍽️"], [/interrog|indefinite|question/i, "❓"], [/school|study|work|occupation/i, "🎒"], [/time|day parts|frequency|order/i, "⏰"], [/travel|meeting/i, "✈️"], [/place|home|world/i, "🏠"], [/direction|location|position|manner|connection/i, "🧭"], [/size|amount|weight|speed|distance|quantity|degree/i, "📏"], [/taste|look/i, "😋"], [/character/i, "🙂"], [/feel|love|emotion/i, "💖"], [/particle|grammar/i, "🔗"], [/pronoun/i, "👤"], [/number|sino|native/i, "🔢"], [/\bsports?\b|life/i, "⚽"], [/animal/i, "🦁"], [/thing|object|item|around/i, "📦"], [/daily|activit|action/i, "☀️"], [/opposite|adjective/i, "↔️"], [/start|basic/i, "🌱"]];
 const EMOJI_FALLBACK = ["⭐", "🎯", "🧩", "🌟", "🎈", "🍀", "🔮", "🎲"];
@@ -733,11 +733,11 @@ function classInfo(kind, g, n) { // how many words (or verb cards) of a class ar
     return { total, known, done: total > 0 && known === total };
   }
   const ws = words.filter(w => sec(w) === g && cl(w) === n), known = ws.filter(w => w.status === "known").length;
-  return { total: ws.length, known, done: ws.length > 0 && known === ws.length };
+  return { total: ws.length, known, done: ws.length > 0 && known === ws.length, at: g === "Course Vocab" ? 0.5 : UNLOCK_AT };
 }
 const classDone = (kind, g, n) => classInfo(kind, g, n).done;
 const UNLOCK_AT = 0.7; // the next class opens when this share of a class is known (the star needs 100%)
-const needMore = info => Math.max(0, Math.ceil(info.total * UNLOCK_AT) - info.known); // words (or cards) still needed to open the next class
+const needMore = info => Math.max(0, Math.ceil(info.total * (info.at || UNLOCK_AT)) - info.known); // words (or cards) still needed to open the next class
 const classStatus = (kind, g, n) => { const i = classInfo(kind, g, n); return { done: i.done, open: i.total > 0 && needMore(i) === 0 }; };
 function pathClasses(kind, g) { // every class of a topic with its state: done, current, open or locked
   const nums = [...new Set(kind === "verb" ? allVerbs().filter(v => v.level === g).map(v => v.cls || 1) : words.filter(w => sec(w) === g).map(cl))].sort((a, b) => a - b);
@@ -1094,3 +1094,23 @@ function setLang(l) {
 $("#lang").onchange = e => setLang(e.target.value);
 try { history.replaceState({ base: 1 }, ""); } catch (e) {}
 setLang(lang);
+
+
+
+
+
+/* ===== 12. COURSE VOCAB (words come from data2.js) ===== */
+(() => {
+  const SEC = "Course Vocab", topics = [];
+  const taken = new Set(DEFAULT_KO.map(w => w.id));
+  COURSE_WORDS.forEach(w => {
+    let n = topics.indexOf(w.category) + 1;
+    if (!n) n = topics.push(w.category);
+    DEFAULT_KO.push({ ...w, id: taken.has(w.id) ? "cv-" + w.id : w.id, section: SEC, cls: n });
+  });
+  if (typeof CLASS_NAMES !== "undefined") {
+    CLASS_NAMES.ko = CLASS_NAMES.ko || {};
+    CLASS_NAMES.ko[SEC] = Object.fromEntries(topics.map((t, i) => [i + 1, t]));
+  }
+})();
+setLang(lang); // reload so the new words appear

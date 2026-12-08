@@ -3327,22 +3327,3 @@ const CLASS_NAMES = {
     }
   }
 };
-
-
-
-// const reads = [
-//   // { id: "rd1", sec: "Korean", cls: 1, title: "Hangul and Syllables", pdf: "pdf/Korean/01_Hangul_and_Syllable.pdf" },
-//   { id: "rd2", sec: "Korean", cls: 2, title: "Consonants", pdf: "pdf/Korean/02_Consonants.pdf" },
-//   { id: "rd3", sec: "Korean", cls: 3, title: "Vowels", pdf: "pdf/Korean/03_Vowels.pdf" },
-//   { id: "rd4", sec: "Korean", cls: 4, title: "Tense Consonants & W-glides", pdf: "pdf/Korean/04_Tense_Consonants.pdf" },
-//   { id: "rd5", sec: "Korean", cls: 5, title: "Grammar Summary", pdf: "pdf/Korean/05_Grammar_Summary.pdf" },
-//   { id: "rd6", sec: "Korean", cls: 6, title: "Basic Phrases", pdf: "pdf/Korean/06_Basic_Phrases_Summary.pdf" },
-//   { id: "rd7", sec: "Korean", cls: 7, title: "Basic Phrases_2", pdf: "pdf/Korean/06_Basic_Phrases_Summary.pdf" },
-//   { id: "rd8", sec: "Korean", cls: 8, title: "Numbers", pdf: "pdf/Korean/08_Numbers_Summary.pdf" },
-//   { id: "rd9", sec: "Korean", cls: 9, title: "Time and Date", pdf: "pdf/Korean/09_Time_And_Date_Summary.pdf" },
-//   { id: "rd10", sec: "Korean", cls: 10, title: "Pronouns", pdf: "pdf/Korean/10_Pronouns_Study_Guide.pdf" },
-//   { id: "rd11", sec: "Korean", cls: 11, title: "Sentence Structure", pdf: "pdf/Korean/11_Sentence_Structure_Present_Tense.pdf" },
-//   { id: "rd12", sec: "Korean", cls: 12, title: "Irregular Verbs", pdf: "pdf/Korean/12_Irregular_Verbs.pdf" },
-//   { id: "rd13", sec: "Korean", cls: 13, title: "Sentence Formulation Practice", pdf: "pdf/Korean/13_Sentence_Formulation_Practice.pdf" },
-
-// ];
