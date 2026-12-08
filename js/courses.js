@@ -2,8 +2,18 @@
    Class 75 is intentionally absent from the supplied list, so it is not created.
    reader.js builds the website titles from these names and skips any class that already exists. */
 const newReads = [
+  "01_Hangul_and_Syllable",
+  "02_Consonants",
+  "03_Vowels",
+  "04_Tense_Consonants",
+  "05_Grammar_Summary",
+  "06_Basic_Phrases_Summary",
+  "07_Basic_Phrases_2",
+  "08_Numbers_Summary",
+  "09_Time_And_Date_Summary",
+  "10_Pronouns_Study_Guide",
   "11_Sentence_Structure_Present_Tense",
-  "12_Irregular_verbs",
+  "12_Irregular_Verbs",
   "13_Sentence_Formulation_Practice",
   "14_Wh_words_in_Korean",
   "15_Korean_Vocabulary_Builder_1",
