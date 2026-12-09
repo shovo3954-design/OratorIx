@@ -186,6 +186,7 @@ const ART = {
 };
 
 /* Chapters keep their three-part structure; each part is split into topic groups by class number. */
+/* Chapters and groups follow the class numbers, so the page reads 1, 2, 3 ... 82 from top to bottom. */
 const parts = [
   {
     n: "I", name: "Letters & sounds",
@@ -195,26 +196,26 @@ const parts = [
   },
   {
     n: "II", name: "Grammar & phrases",
-    text: "Grammar, basic phrases and numbers, then sentence patterns, particles and polite speech.",
+    text: "Grammar, basic phrases, numbers, time and pronouns, then your first sentence patterns.",
     photo: "Q12601204 Seoul Library A01.jpg",
     groups: [
       { name: "Grammar, phrases and numbers", r: [[5, 7]] },
-      { name: "Sentence patterns", r: [[11, 14]] },
-      { name: "Essential grammar, level 1", r: [[29, 34]] },
-      { name: "Formality and honorifics", r: [[54, 57]] },
-      { name: "Essential grammar, level 2", r: [[65, 71]] }
+      { name: "Time, pronouns and sentences", r: [[8, 10]] },
+      { name: "Sentence patterns", r: [[11, 14]] }
     ]
   },
   {
     n: "III", name: "Daily sentences",
-    text: "Time and dates, pronouns and sentence structure, then vocabulary, conversation and travel.",
+    text: "Vocabulary, essential grammar, conversation, polite speech and travel, in class order.",
     photo: "Namdaemun Market Alley.jpg",
     groups: [
-      { name: "Time, pronouns and sentences", r: [[8, 10]] },
       { name: "Vocabulary builder", r: [[15, 28]] },
+      { name: "Essential grammar, level 1", r: [[29, 34]] },
       { name: "Conversation for beginners", r: [[35, 45]] },
       { name: "Everyday life", r: [[46, 53]] },
+      { name: "Formality and honorifics", r: [[54, 57]] },
       { name: "Travel Korean", r: [[58, 64]] },
+      { name: "Essential grammar, level 2", r: [[65, 71]] },
       { name: "Pre-intermediate conversation", r: [[72, 82]] }
     ]
   }
