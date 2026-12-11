@@ -4,9 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Oratorix Korean Library</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;600;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
- 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="css/library.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;600;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;600;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet"></noscript>
+<script src="js/data.js" defer></script>
+<script src="js/chapters-1.js" defer></script>
+<script src="js/chapters-2.js" defer></script>
+<script src="js/chapters-3.js" defer></script>
+<script src="js/library.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#view">Skip to content</a>
@@ -24,17 +31,16 @@
   <div id="toc"></div>
 </aside>
 <div id="shade" hidden></div>
-<main id="view" tabindex="-1"></main>
+<main id="view" tabindex="-1">
+  <section class="hero"><div><h1>The Korean Library</h1><p>90 chapters, from your first letter to making plans with friends.</p>
+    <a class="btn hot" href="#/c/1">Open the book</a> <a class="btn" href="#/contents">Table of contents</a></div>
+    <a class="book" href="#/c/1" aria-label="Open chapter 1"><span><small>ORATORIX</small><b lang="ko">한국어</b><small>THE KOREAN LIBRARY</small></span></a></section>
+</main>
 <footer>
   <b>Orator<em>ix</em></b><p>A Korean learning library for English readers.</p>
   <nav aria-label="Footer"><a href="#/">Cover</a><a href="#/contents">Contents</a><a href="#/saved">Bookmarks</a><a href="index.html">Home app</a></nav>
   <p id="credit"></p><p>© 2026 Oratorix</p>
 </footer>
 <button id="up" aria-label="Back to top">↑</button>
-<script src="js/data.js"></script>
-<script src="js/chapters-1.js"></script>
-<script src="js/chapters-2.js"></script>
-<script src="js/chapters-3.js"></script>
-<script src="js/library.js"></script>
 </body>
 </html>
