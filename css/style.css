@@ -20,30 +20,20 @@ main{max-width:var(--max);margin:0 auto;padding:28px 20px 40px}
 .sec{margin:36px 0 16px}
 
 /* ===== 3. HEADER AND NAVIGATION ===== */
-.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px;background:rgba(11,16,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 24px;background:rgba(11,16,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);transition:transform .25s ease}
+.top.hide{transform:translateY(-100%)}
+.lhs{display:flex;align-items:center;gap:10px}
 .brand{display:flex;align-items:center;gap:10px;font-size:1.4rem;font-weight:800;color:var(--text);text-decoration:none}
 .brand em{font-style:normal;color:var(--green)}
-nav{display:flex;gap:6px}
-.tab{border:0;background:none;color:var(--muted);border-radius:10px;padding:8px 16px;font-weight:600;cursor:pointer}
-.tab:hover{color:var(--text)}
-.tab.on{background:var(--surface2);color:var(--text)}
+nav{display:flex;align-items:center;gap:4px}
+.tab{border:0;background:none;color:var(--muted);border-radius:0;padding:10px 16px;font-size:1.02rem;font-weight:600;cursor:pointer}
+.tab:hover{color:var(--text);background:var(--surface2);border-radius:10px}
+.tab.on{background:none;color:var(--text);box-shadow:inset 0 -3px 0 var(--green);border-radius:0}
 .tools{display:flex;gap:10px;align-items:center}
 .langsel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:600;cursor:pointer}
-
-.top{transition:transform .25s ease}
-.top.hide{transform:translateY(-100%)}
-
-
-/* ===== 3b. NEW HEADER (hamburger, menu, Practise dropdown, search icon) ===== */
-.top{padding:14px 24px}
-.lhs{display:flex;align-items:center;gap:10px}
 .icon-btn{width:42px;height:42px;display:grid;place-items:center;border:1px solid transparent;background:none;border-radius:12px;color:var(--text);cursor:pointer}
 .icon-btn:hover,.icon-btn[aria-expanded="true"]{background:var(--surface2);border-color:var(--line)}
 .icon-btn svg{width:24px;height:24px}
-nav{align-items:center;gap:4px}
-.tab{border-radius:0;padding:10px 16px;font-size:1.02rem}
-.tab:hover{background:var(--surface2);border-radius:10px}
-.tab.on{background:none;color:var(--text);box-shadow:inset 0 -3px 0 var(--green);border-radius:0}
 .dd{position:relative}
 .ddbtn{display:inline-flex;align-items:center;gap:6px}
 .ddbtn svg{width:16px;height:16px;transition:transform .2s}
@@ -185,7 +175,6 @@ dialog h2{margin:10px 0 6px}
 .chip:hover{border-color:var(--green)}
 .chip.on{background:var(--green);border-color:var(--green);color:#0b1020}
 
-
 /* ===== 14b. LIST PICKER (section list, classes open under the chosen section) ===== */
 .plist{display:grid;gap:8px;max-width:620px;margin-bottom:16px}
 .pgroup{border:1px solid var(--line);background:var(--surface);border-radius:14px;overflow:hidden}
@@ -222,6 +211,24 @@ section.cm .plist,section.cm .ptiles,section.cm .ptip,#v-flash.cm>h1.sec,#v-verb
 .vcard .acts{margin-top:0;padding-top:0}
 .vh small{display:block;font-size:.9rem;font-weight:400}
 
+/* ----- Korean verb header ----- */
+body[data-lang="ko"] #v-verbs>h1.sec{font-size:1.7rem;margin:0 0 14px;padding:14px 20px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(135deg,#2a2470,#1b1f4d 60%,var(--surface))}
+.kv-sub{display:none}
+body[data-lang="ko"] .kv-sub{display:block;font-size:.95rem;font-weight:400;color:var(--muted);letter-spacing:0}
+.kv{margin-bottom:18px}
+.kv-pick{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 10px}
+.kv-pick .chip{flex:none}
+.kv-box{display:grid;grid-template-columns:1fr 1.2fr;gap:20px;padding:20px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#2a2470,#1b1f4d 60%,var(--surface))}
+.kv h2{font-size:2.4rem}
+.kv p{margin:6px 0}
+.kv-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-bottom:8px;border-radius:14px;background:var(--bg)}
+.kv-seg button{border:0;background:none;border-radius:10px;padding:7px 4px;cursor:pointer;font-weight:700;line-height:1.25}
+.kv-seg small{display:block;font-weight:400}
+.kv-seg [aria-pressed="true"]{background:var(--green);color:#0b1020}
+.kv-out{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kv-out strong{font-size:2.2rem;color:var(--green)}
+@media(max-width:700px){.kv-box{grid-template-columns:1fr;padding:16px}}
+
 /* ===== 15b. GAME (Guess the Word) ===== */
 .gopts{display:grid;gap:10px;margin:14px 0}
 .gopt{display:flex;gap:8px}
@@ -237,7 +244,6 @@ section.cm .plist,section.cm .ptiles,section.cm .ptip,#v-flash.cm>h1.sec,#v-verb
 #sp-clue{font-size:1.8rem}
 .heard{min-height:1.6em;margin:10px 0;color:var(--green);font-weight:700}
 #sp-input{flex:1}
-
 
 /* ===== P. PATH PAGE: colorful topic tiles and the winding path of classes ===== */
 .ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin:0 0 18px}
@@ -302,7 +308,6 @@ section.cm .plist,section.cm .ptiles,section.cm .ptip,#v-flash.cm>h1.sec,#v-verb
 /* ===== 16. POP-UP MESSAGE ===== */
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:#0b1020;font-weight:700;padding:8px 18px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
-
 
 /* ===== 18. HOME: BIG SECTIONS (explore by topic, your progress, daily challenge) ===== */
 /* English = cool colors and "explore first"; Korean = warm colors and "daily challenge first". body[data-lang] is set in app.js. */
@@ -398,7 +403,6 @@ body[data-lang="ko"] .hxd-play{margin-top:0;background:var(--surface2);border-ra
 }
 @media(max-width:560px){.hx-sec{padding:28px 18px 22px}.hxp-nums{grid-template-columns:repeat(2,1fr)}.hxl{grid-template-columns:90px 1fr auto}body[data-lang="ko"] .hxc-grid{grid-template-columns:1fr}body[data-lang="ko"] .hxc:first-child{grid-column:span 1}}
 
-
 /* ===== 19. SIGN IN / ACCOUNT ===== */
 .authbtn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px}
 .authbtn svg{width:20px;height:20px}
@@ -423,7 +427,6 @@ body[data-lang="ko"] .hxd-play{margin-top:0;background:var(--surface2);border-ra
 .auth-msg.good{background:rgba(31,214,160,.16);border-left-color:var(--green)}
 #auth-forgot{justify-self:center;color:var(--muted);text-decoration:underline}
 @media(max-width:560px){.authbtn span,.acct-name{display:none}.authbtn{padding:8px 10px}.acct-btn{padding:3px}.tools{gap:6px}}
-
 
 /* ===== 20. PROFILE PAGE ===== */
 #pf-back{margin-bottom:18px}
@@ -464,10 +467,9 @@ body[data-lang="ko"] .hxd-play{margin-top:0;background:var(--surface2);border-ra
 #deldlg form{display:grid;gap:12px;margin-top:12px}
 @media(max-width:760px){.pf-grid,.pf-langs{grid-template-columns:1fr}.pf-hero{flex-direction:column;align-items:flex-start}.pf-av{width:104px;height:104px;font-size:2.8rem}}
 
-/* ===== 17. TABLET, PHONE AND REDUCED MOTION ===== */
+/* ===== 21. TABLET, PHONE AND REDUCED MOTION ===== */
 @media(max-width:860px){.hero{grid-template-columns:1fr;padding:22px}.foot-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.foot-grid{grid-template-columns:1fr}.card{height:340px}.back .pic-sm{max-height:130px}nav{order:3;width:100%;justify-content:space-around}
   /* shorter header on phones: logo + language on one row, tabs below, CTA hidden (the hero has one) */
   .top{padding:8px 12px;gap:6px}.hsearch{position:static}.sbox{left:12px;right:12px;width:auto}.ddmenu{left:auto;right:0}.brand{font-size:1.2rem}.tab{padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-

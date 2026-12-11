@@ -163,10 +163,14 @@
     <div id="grid" class="grid"></div>
   </section>
 
-  <!-- ===== 4b. VERBS TAB: learn, flashcards and quiz about present, past and future ===== -->
+  <!-- In <head>, AFTER style.css:
+      <link rel="stylesheet" href="verb-header.css">
+      Before </body>, AFTER your app script:
+      <script src="verb-header.js"></script>
+      Then replace your whole <section id="v-verbs"> with the one below. -->
   <section id="v-verbs" hidden>
     <div class="cbar" hidden><button class="btn cb-back">← Back to path</button><p class="muted cb-crumb"></p><h1 class="cb-title"></h1></div>
-    <h1 class="sec">Verbs</h1>
+    <h1 class="sec">Verbs <span class="kv-sub">동사: learn how Korean verbs change</span></h1>
     <div class="chips" role="group" aria-label="Verb activity">
       <button class="chip on" data-vt="learn">Learn</button><button class="chip" data-vt="flash">Flashcards</button><button class="chip" data-vt="quiz">Quiz</button>
     </div>
@@ -175,6 +179,7 @@
     <p id="vb-empty" class="empty">Pick a level to open its path of classes.</p>
     <div id="vb-learn">
       <p class="muted">A verb changes its form to show <b>when</b> something happens: now (present), before (past) or later (future).<span class="pp-note" hidden> The past participle is the form used after have or has.</span></p>
+      <div id="kv" class="kv" hidden></div>
       <div id="vb-grid" class="grid"></div>
     </div>
     <div id="vb-flash" hidden>
@@ -204,6 +209,7 @@
     </div>
     <div class="nextcls" hidden></div>
   </section>
+
 
   <!-- ===== 4c. CLASS PAGE: one class on its own page (opens from Learn and Verbs) ===== -->
   <!-- ===== PATH PAGE: a colorful path of classes for one topic ===== -->
@@ -470,6 +476,7 @@
 <script src="js/footer.js"></script>
 <script src="js/card3d.js"></script>
 <script src="js/oratorix-3d.js"></script>
+<script src="js/verb-header.js"></script>
 <script type="module" src="js/auth.js"></script>
 </body>
 </html>
