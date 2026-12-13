@@ -75,6 +75,7 @@
 
     nodes.forEach((el) => {
       if (seen.has(el)) return;
+      if (!el.parentElement) return;
       seen.add(el);
 
       // stagger within the same parent, capped so long lists never feel slow
@@ -155,7 +156,7 @@
     const scope = root.querySelectorAll ? root : document;
     const words = [...scope.querySelectorAll('.word')];
     if (root.matches && root.matches('.word')) words.unshift(root);
-    words.forEach((w) => enrichWord(w, [...w.parentElement.children].indexOf(w)));
+    words.forEach((w) => { if (w.parentElement) enrichWord(w, [...w.parentElement.children].indexOf(w)); });  
     // confetti when the quiz completion score appears
     const bigs = [...scope.querySelectorAll('.big')];
     if (root.matches && root.matches('.big')) bigs.unshift(root);

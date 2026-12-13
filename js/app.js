@@ -153,7 +153,11 @@ const PS = makePicker("#sp-secs", "#sp-cls", () => { $("#sp-msg").textContent = 
 function renderPickers() { PL.render(); PF.render(); PQ.render(); PG.render(); PS.render(); } // called when the language changes
 /* ----- WORD IMAGES: folder path is images/<language>/<level>/class <number>/<id>.png
    Example: images/korean/beginner/class 1/k9.png. Also tries .jpg, .jpeg, .webp; no picture if none is found ----- */
-function picBase(w) { return `images/${lang === "ko" ? "korean" : "english"}/${(sec(w) !== "Mixed vocabulary" ? sec(w) : w.level || "Beginner").toLowerCase()}/class ${cl(w)}/${w.id}`; }
+
+function picBase(w) {
+  if (w.base) return `images/${lang === "ko" ? "korean" : "english"}/verbs/${String(w.level || "Beginner").toLowerCase()}/class ${w.cls || 1}/${w.id}`; // verbs
+  return `images/${lang === "ko" ? "korean" : "english"}/${(sec(w) !== "Mixed vocabulary" ? sec(w) : w.level || "Beginner").toLowerCase()}/class ${cl(w)}/${w.id}`;
+}
 function picErr(img) {
   const types = ["png", "jpg", "jpeg", "webp"], i = +img.dataset.i + 1;
   if (i < types.length) { img.dataset.i = i; img.src = encodeURI(`${img.dataset.n}.${types[i]}`); } else img.remove();
@@ -637,7 +641,8 @@ function showVT(v) { // switch between the three small tabs
 document.querySelectorAll("[data-vt]").forEach(b => b.onclick = () => showVT(b.dataset.vt));
 
 /* Verbs: Learn */
-const verbCardHTML = v => `<article class="word vcard"><h3>${esc(v.base)}${vpron(v) ? `<small class="muted">${esc(vpron(v))}</small>` : ""}<small class="muted">${esc(v.meaning)}</small></h3>
+const verbCardHTML = v => `<article class="word vcard"><img class="pic" src="${esc(encodeURI(picBase(v)))}.png" data-n="${esc(picBase(v))}" data-i="0" onerror="picErr(this)" alt="${esc(v.base)}" loading="lazy"><h3>
+    ${esc(v.base)}${vpron(v) ? `<small class="muted">${esc(vpron(v))}</small>` : ""}<small class="muted">${esc(v.meaning)}</small></h3>
     <div class="acts"><button data-speak="${esc(v.base)}">Listen</button><button data-loop="${esc(v.id)}">Loop ×5</button></div>` + TENSES.map(t => `
     <div class="vrow"><b>${TLABEL[t]}</b><span>${esc(v[t])}</span></div>
     <p class="ex">${esc(fillS(v.ex[t]))}${v.ex[t][2] ? "<br>" + esc(v.ex[t][2]) : ""} <button class="mini" data-speak="${esc(fillS(v.ex[t]))}">Listen</button></p>`).join("") + "</article>";
@@ -657,7 +662,7 @@ function drawVF() {
   $("#vf-count").textContent = `Card ${vi + 1} of ${vdeck.length}` + (vmarks[vmKey(vdeck[vi].v, vdeck[vi].t)] === "known" ? " · Known ✓" : vmarks[vmKey(vdeck[vi].v, vdeck[vi].t)] === "practice" ? " · Need practice" : "");
   $("#vf-tense").textContent = TLABEL[t]; $("#vf-term").textContent = v.base; $("#vf-pron").textContent = vpron(v); $("#vf-meaning").textContent = v.meaning;
   clearTimeout(drawVF.t);
-  const back = () => { $("#vf-label").textContent = TLABEL[t]; $("#vf-form").textContent = v[t]; $("#vf-ex").textContent = fillS(v.ex[t]) + (v.ex[t][2] ? ` (${v.ex[t][2]})` : ""); };
+  const back = () => { $("#vf-label").textContent = TLABEL[t]; $("#vf-form").textContent = v[t]; $("#vf-ex").textContent = fillS(v.ex[t]) + (v.ex[t][2] ? ` (${v.ex[t][2]})` : ""); setPic($("#vf-pic"), v); };
   if (was) drawVF.t = setTimeout(back, 300); else back(); // back is filled after the card has turned away
 }
 $("#vf-card").onclick = () => $("#vf-card").classList.toggle("flipped");
@@ -703,6 +708,8 @@ $("#vq-opts").onclick = e => {
   if (ok) VQ.score++; else b.classList.add("wrong");
   const forms = TENSES.map(x => `${TLABEL[x].split(" (")[0]}: <b>${esc(v[x])}</b>`).join(" · ");
   $("#vq-fb").innerHTML = (ok ? `<b>Correct!</b> “${esc(v.base)}” means “${esc(v.meaning)}”.` : `<b>Not quite.</b> “${esc(v.base)}” means “${esc(v.meaning)}”.`) + `<br>${forms}<br><em>${esc(fillS(v.ex[t]))}${v.ex[t][2] ? " (" + esc(v.ex[t][2]) + ")" : ""}</em><div class="row left"><button class="btn" data-vsay="verb">Listen verb</button><button class="btn" data-vsay="sentence">Listen sentence</button></div>`;
+  $("#vq-fb").insertAdjacentHTML("beforeend", '<img id="vq-pic" class="pic-sm" alt="">');
+  setPic($("#vq-pic"), v);
   $("#vq-fb").hidden = false; $("#vq-next").hidden = false;
   $("#vq-next").textContent = VQ.i === VQ.qs.length - 1 ? "See results" : "Next question";
 };
@@ -1098,19 +1105,19 @@ setLang(lang);
 
 
 
-
 /* ===== 12. COURSE VOCAB (words come from data2.js) ===== */
 (() => {
-  const SEC = "Course Vocab", topics = [];
+  const SEC = "Course Vocab";
+  // first id number of each class: class 1 starts at nn1, class 2 at nn10, class 3 at nn18 ...
+  const STARTS = [1,10,18,28,36,46,53,66,74,82,91,99,106,112,124,133,139,152,164,174,184,194,203,213,224,236,245,256,266,275,285,298,309,317,325,333,344,355,365,376,385,395,405,419,429,439,450,460,468,476];
+  const classOf = id => { const n = parseInt(String(id).replace(/\D/g, ""), 10) || 1; let c = 1; STARTS.forEach((s, i) => { if (n >= s) c = i + 1; }); return c; };
   const taken = new Set(DEFAULT_KO.map(w => w.id));
   COURSE_WORDS.forEach(w => {
-    let n = topics.indexOf(w.category) + 1;
-    if (!n) n = topics.push(w.category);
-    DEFAULT_KO.push({ ...w, id: taken.has(w.id) ? "cv-" + w.id : w.id, section: SEC, cls: n });
+    DEFAULT_KO.push({ ...w, id: taken.has(w.id) ? "cv-" + w.id : w.id, section: SEC, cls: classOf(w.id) });
   });
   if (typeof CLASS_NAMES !== "undefined") {
     CLASS_NAMES.ko = CLASS_NAMES.ko || {};
-    CLASS_NAMES.ko[SEC] = Object.fromEntries(topics.map((t, i) => [i + 1, t]));
+    CLASS_NAMES.ko[SEC] = COURSE_CLASS_NAMES.ko.Noun;
   }
 })();
-setLang(lang); // reload so the new words appear
+setLang(lang);
