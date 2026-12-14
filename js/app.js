@@ -79,7 +79,7 @@ function show(v, keep) { // keep = true: stay inside a class page (used by "New 
   if (v === "profile" && window.renderProfile) window.renderProfile();
   const hl = v === "class" ? CP.from : v === "path" ? PATH.back : v === "profile" ? "" : v; // on a class page the tab you came from stays lit
   document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === hl));
-  ddBtn.classList.toggle("on", PRACTISE.includes(hl)); setDD(false);
+  ddBtn.classList.toggle("on", PRACTISE.includes(hl)); setDD(false); setDDLabels(hl);
   scrollTo(0, 0);
   if (v === "flash") buildDeck();
   if (v === "verbs") showVT(VT);
@@ -96,6 +96,11 @@ document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => show(b.d
 const PRACTISE = ["flash", "quiz", "game", "speak"];
 const burger = $("#burger"), drawer = $("#drawer"), dbg = $("#drawer-bg"), ddBtn = $("#dd-btn"), ddMenu = $("#dd-menu"), sbtn = $("#sbtn"), sbox = $("#sbox");
 function setDD(open) { ddMenu.hidden = !open; ddBtn.setAttribute("aria-expanded", open); }
+function setDDLabels(hl) { // header buttons show the page you are on: Words / Verbs, Flashcards / Quiz / Game / Speak
+  const set = (btn, text) => { const el = btn.querySelector(".lbl"); if (el) el.textContent = text; else btn.firstChild.textContent = text + " "; };
+  set($("#learn-dd-btn"), { learn: "Words", verbs: "Verbs" }[hl] || "Learn");
+  set(ddBtn, { flash: "Flashcards", quiz: "Quiz", game: "Game", speak: "Speak" }[hl] || "Practise");
+}
 function setSearch(open) { sbox.hidden = !open; sbtn.setAttribute("aria-expanded", open); if (open) gs.focus(); else gr.hidden = true; }
 function setDrawer(open) { if (open === !drawer.hidden) return; drawer.hidden = dbg.hidden = !open; burger.setAttribute("aria-expanded", open); (open ? drawer.querySelector("button") : burger).focus(); }
 burger.onclick = () => setDrawer(drawer.hidden);
@@ -697,7 +702,7 @@ function askVQ() {
   $("#vq-prog").textContent = `Question ${VQ.i + 1} of ${VQ.qs.length} · Score ${VQ.score}`;
   $("#vq-bar").style.width = (VQ.i / VQ.qs.length * 100) + "%";
   $("#vq-q").textContent = v.base;
-  $("#vq-hint").innerHTML = `${esc(vpron(v))}<br><em>${esc(v.ex[t][0])}</em>`;
+  $("#vq-hint").innerHTML = `${esc(vpron(v))}<br><em>${esc(v.ex[t][0])}</em><div class="row left"><button class="btn" data-vsay="verb">Listen verb</button><button class="btn" data-vsay="sentence">Listen sentence</button></div>`;
   $("#vq-opts").innerHTML = VQ.opts.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join("");
   $("#vq-fb").hidden = true; $("#vq-next").hidden = true;
 }
