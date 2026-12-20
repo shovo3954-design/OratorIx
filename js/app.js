@@ -466,6 +466,7 @@ $("#qz-next").onclick = () => {
 };
 $("#qz-start").onclick = () => startQuiz();
 $("#qz-fb").onclick = e => { const b = e.target.closest("[data-say]"); if (b) say(Q.qs[Q.i][b.dataset.say]); }; // Listen buttons in the feedback box
+$("#vq-hint").onclick = e => { const b = e.target.closest("[data-vsay]"); if (!b) return; const { v, t } = VQ.qs[VQ.i]; say(b.dataset.vsay === "verb" ? v.base : fillS(v.ex[t])); }; // Listen buttons under the question
 $("#qz-retry").onclick = () => startQuiz(Q.wrong);
 $("#qz-again").onclick = () => show("quiz", true);
 
