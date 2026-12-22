@@ -175,7 +175,7 @@
     <div class="cbar" hidden><button class="btn cb-back">← Back to path</button><p class="muted cb-crumb"></p><h1 class="cb-title"></h1></div>
     <h1 class="sec">Verbs <span class="kv-sub">동사: learn how Korean verbs change</span></h1>
     <div class="chips" role="group" aria-label="Verb activity">
-      <button class="chip on" data-vt="learn">Learn</button><button class="chip" data-vt="flash">Flashcards</button><button class="chip" data-vt="quiz">Quiz</button>
+      <button class="chip on" data-vt="learn">Learn</button><button class="chip" data-vt="flash">Flashcards</button><button class="chip" data-vt="quiz">Quiz</button><button class="chip" data-vt="drill">Drill</button>
     </div>
     <div id="vlv-chips" class="ptiles" role="group" aria-label="Verb level"></div>
     <div id="vcl-chips" hidden role="group" aria-label="Verb class"></div>
@@ -211,7 +211,20 @@
       <div id="vq-end" class="panel" hidden><h2>Quiz finished</h2><p class="big" id="vq-score"></p><button class="btn green" id="vq-again">New quiz</button></div>
     </div>
     <div class="nextcls" hidden></div>
+
+    <div id="vb-drill" hidden>
+      <div class="panel">
+        <h2 id="dr-q"></h2>
+        <p class="muted" id="dr-hint"></p>
+        <input id="dr-in" type="text" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the Korean form" aria-label="Your answer">
+        <div class="row"><button class="btn green" id="dr-check">Check</button><button class="btn" id="dr-next" hidden>Next</button><button class="btn" id="dr-say" hidden>Listen</button></div>
+        <p id="dr-fb" role="status"></p>
+      </div>
+    </div>
+    <div class="nextcls" hidden></div>
   </section>
+
+  
 
 
   <!-- ===== 4c. CLASS PAGE: one class on its own page (opens from Learn and Verbs) ===== -->
@@ -300,7 +313,7 @@
       <p class="muted ptip">Pick a topic to open its path of classes.</p>
       <div id="qz-secs" class="ptiles" role="group" aria-label="Section"></div>
       <div id="qz-cls" hidden role="group" aria-label="Class"></div>
-      <div class="bar"><button class="btn green" id="qz-start">Start quiz</button></div>
+      <div class="bar"><button class="btn green" id="qz-start">Start quiz</button><button class="btn coral" id="qz-review" hidden>Review mistakes</button><button class="btn" id="qz-due" hidden>Review due</button></div>
       <p id="qz-msg" class="muted" role="status"></p>
     </div>
     <div id="qz-play" class="panel split" hidden><div class="qa">

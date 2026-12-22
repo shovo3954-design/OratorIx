@@ -25,6 +25,26 @@ function save() { // saves only marks and progress, never the words
   window.dispatchEvent(new Event("oratorix:changed")); // auth.js saves your progress to your account when you are signed in
 }
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t.h); t.h = setTimeout(() => t.classList.remove("show"), 2200); }
+
+function logMistake(id, ok) { // remembers wrong answers; a later correct answer removes the word again
+  prog.mistakes = prog.mistakes || [];
+  const has = prog.mistakes.includes(id);
+  if (!ok && !has) prog.mistakes.push(id);
+  else if (ok && has) prog.mistakes = prog.mistakes.filter(x => x !== id);
+  else return;
+  save();
+} 
+
+/* ----- SPACED REVIEW: a known word comes back after 1, 3, 7, 14, then 30 days ----- */
+const SRS_DAYS = [1, 3, 7, 14, 30];
+const srsDate = n => dayKey(new Date(Date.now() + 864e5 * n));
+function srsAdd(id) { prog.srs = prog.srs || {}; if (!prog.srs[id]) prog.srs[id] = { s: 0, due: srsDate(SRS_DAYS[0]) }; } // caller saves
+function srsResult(id, ok) { // a correct answer moves it on only when it is due; a wrong answer starts it again
+  const r = prog.srs && prog.srs[id]; if (!r || (ok && r.due > dayKey())) return;
+  r.s = ok ? Math.min(r.s + 1, SRS_DAYS.length - 1) : 0; r.due = srsDate(SRS_DAYS[r.s]); save();
+}
+const srsDue = () => Object.keys(prog.srs || {}).filter(id => prog.srs[id].due <= dayKey() && words.some(w => w.id === id));
+
 /* ===== 3. STREAK AND PROGRESS NUMBERS ===== */
 function touch() { // daily streak, and the list of days you studied (for the home calendar)
   const now = new Date(), key = dayKey(now), today = now.toDateString(); prog.days = prog.days || []; let changed = false;
@@ -86,7 +106,7 @@ function show(v, keep) { // keep = true: stay inside a class page (used by "New 
   if (v === "learn") renderLearn(); // progress on the topic tiles stays up to date
   if (v === "speak") { $("#sp-setup").hidden = false; $("#sp-play").hidden = true; $("#sp-end").hidden = true; }
   if (v === "game") { $("#gm-setup").hidden = false; $("#gm-play").hidden = true; $("#gm-end").hidden = true; }
-  if (v === "quiz") { $("#qz-setup").hidden = false; $("#qz-play").hidden = true; $("#qz-end").hidden = true; }
+  if (v === "quiz") { $("#qz-setup").hidden = false; $("#qz-play").hidden = true; $("#qz-end").hidden = true; syncReview(); }
   if (v === "flash" || v === "quiz" || v === "game" || v === "speak") CMP[v]().render(); // the topic tiles show your newest progress
   renderNext();
 }
@@ -311,7 +331,7 @@ function drawCard() {
 const step = d => { di = (di + d + deck.length) % deck.length; drawCard(); };
 function rate(s) {
   const w = deck[di], g = sec(w), n = cl(w), before = classStatus("word", g, n);
-  w.status = s; save(); touch(); renderLearn(); renderNext();
+    w.status = s; if (s === "known") srsAdd(w.id); save(); touch(); renderLearn(); renderNext();;
   toast(classMsg("word", g, n, before, s));
   if (di === deck.length - 1) toast("You reached the end of the deck"); step(1);
 }
@@ -404,13 +424,15 @@ function speakFeedback(isCorrect) {
 
 /* ===== 7. QUIZ (questions, feedback, score, retry) ===== */
 let Q = {};
+let QMODE = "meaning"; // quiz type: meaning, rev (English → Korean) or listen
+document.querySelectorAll("[data-qm]").forEach(b => b.onclick = () => { QMODE = b.dataset.qm; document.querySelectorAll("[data-qm]").forEach(x => x.classList.toggle("on", x === b)); });
 function startQuiz(ids) {
   const msg = $("#qz-msg"); msg.textContent = "";
   if (!ids && !PQ.ready()) { msg.textContent = "Pick a section and a class first."; return; }
   if (words.length < 4) { msg.textContent = "Add at least 4 words to play."; return; }
   const pool = ids ? words.filter(w => ids.includes(w.id)) : words.filter(w => sec(w) === PQ.sec && cl(w) === +PQ.cls);
   if (!pool.length) { msg.textContent = "No words in this class yet."; return; }
-  Q = { qs: shuffle(pool).slice(0, 10), i: 0, score: 0, wrong: [], done: false };
+    Q = { qs: shuffle(pool).slice(0, 10), i: 0, score: 0, wrong: [], done: false, mode: QMODE };
   $("#qz-setup").hidden = true; $("#qz-end").hidden = true; $("#qz-play").hidden = false; ask();
 
 }
@@ -434,23 +456,28 @@ function ask() {
     if (def === w.def) return w;
     return shuffledOthers.find(x => x.def === def) || { id: "opt_" + idx, def };
   }));
+  if (Q.mode === "rev") Q.opts = shuffle([w, ...shuffle(words.filter(x => x.id !== w.id && x.term)).slice(0, 3)]); // English → Korean: the options are words
 
   $("#qz-prog").textContent = `Question ${Q.i + 1} of ${Q.qs.length} · Score ${Q.score}`;
   $("#qz-bar").style.width = (Q.i / Q.qs.length * 100) + "%";
-  $("#qz-q").innerHTML = `What does “${esc(w.term)}” mean? <small class="muted">${esc(w.pos)}</small>`;
-  $("#qz-opts").innerHTML = Q.opts.map((o, k) => `<button data-k="${k}">${esc(o.def)}</button>`).join("");
+  $("#qz-q").innerHTML = Q.mode === "rev" ? `Which word means “${esc(w.def)}”?`
+    : Q.mode === "listen" ? `Listen, then choose the meaning. <button class="btn" data-qsay="1">🔊 Listen again</button>`
+    : `What does “${esc(w.term)}” mean? <small class="muted">${esc(w.pos)}</small>`;
+  $("#qz-opts").innerHTML = Q.opts.map((o, k) => `<button data-k="${k}">${esc(Q.mode === "rev" ? o.term : o.def)}</button>`).join("");
+  if (Q.mode === "listen") say(w.term);
   $("#qz-fb").hidden = true; $("#qz-next").hidden = true;
 }
 
-
+$("#qz-q").onclick = e => { if (e.target.closest("[data-qsay]")) say(Q.qs[Q.i].term); }; // Listen again (Listening quiz)
 $("#qz-opts").onclick = e => {
   const b = e.target.closest("button"); if (!b || Q.done) return; Q.done = true;
   const w = Q.qs[Q.i], pick = Q.opts[b.dataset.k], ok = pick.id === w.id;
   speakFeedback(ok);
   [...$("#qz-opts").children].forEach((x, k) => { x.disabled = true; if (Q.opts[k].id === w.id) x.classList.add("right"); });
   if (ok) Q.score++; else { b.classList.add("wrong"); Q.wrong.push(w.id); }
-  $("#qz-fb").innerHTML = (ok ? `<b>Correct!</b> ` : `<b>Not quite.</b> That meaning belongs to “${esc(pick.term)}”. `) +
-    `“${esc(w.term)}” means: ${esc(w.def)}<br><em>Example: ${esc(w.ex)}${w.extr ? " (" + esc(w.extr) + ")" : ""}</em>${moreHTML(w)}<div class="row left"><button class="btn" data-say="term">Listen</button><button class="btn" data-say="ex">Listen sentence</button></div><img id="qz-pic" class="pic-sm" alt="" hidden>`;
+  logMistake(w.id, ok); srsResult(w.id, ok);
+  $("#qz-fb").innerHTML = (ok ? `<b>Correct!</b> ` : Q.mode === "rev" ? `<b>Not quite.</b> “${esc(pick.term)}” means “${esc(pick.def)}”. ` : `<b>Not quite.</b> That meaning belongs to “${esc(pick.term)}”. `) +
+  `“${esc(w.term)}” means: ${esc(w.def)}<br><em>Example: ${esc(w.ex)}${w.extr ? " (" + esc(w.extr) + ")" : ""}</em>${moreHTML(w)}<div class="row left"><button class="btn" data-say="term">Listen</button><button class="btn" data-say="ex">Listen sentence</button></div><img id="qz-pic" class="pic-sm" alt="" hidden>`;
   setPic($("#qz-pic"), w); $("#qz-fb").hidden = false; $("#qz-next").hidden = false;
   $("#qz-next").textContent = Q.i === Q.qs.length - 1 ? "See results" : "Next question";
 };
@@ -468,6 +495,10 @@ $("#qz-start").onclick = () => startQuiz();
 $("#qz-fb").onclick = e => { const b = e.target.closest("[data-say]"); if (b) say(Q.qs[Q.i][b.dataset.say]); }; // Listen buttons in the feedback box
 $("#vq-hint").onclick = e => { const b = e.target.closest("[data-vsay]"); if (!b) return; const { v, t } = VQ.qs[VQ.i]; say(b.dataset.vsay === "verb" ? v.base : fillS(v.ex[t])); }; // Listen buttons under the question
 $("#qz-retry").onclick = () => startQuiz(Q.wrong);
+const mistakeIds = () => (prog.mistakes || []).filter(id => words.some(w => w.id === id));
+function syncReview() { const n = mistakeIds().length, b = $("#qz-review"); b.hidden = !n; b.textContent = `Review mistakes (${n})`; const d = srsDue().length, c = $("#qz-due"); c.hidden = !d; c.textContent = `Review due (${d})`; }
+$("#qz-due").onclick = () => startQuiz(srsDue());
+$("#qz-review").onclick = () => startQuiz(mistakeIds());
 $("#qz-again").onclick = () => show("quiz", true);
 
 /* ===== 8a. GUESS THE WORD GAME (English clue, pick the right word) ===== */
@@ -506,6 +537,7 @@ $("#gm-opts").onclick = e => {
   speakFeedback(ok);
   document.querySelectorAll("#gm-opts .gans").forEach((x, k) => { x.disabled = true; if (G.opts[k].id === w.id) x.classList.add("right"); });
   if (ok) G.score++; else { b.classList.add("wrong"); G.wrong.push(w.id); }
+  logMistake(w.id, ok); srsResult(w.id, ok);
   speakFeedback(ok);
   $("#gm-fb").innerHTML = (ok ? "<b>Correct!</b> " : `<b>Not quite.</b> The answer is “${esc(w.term)}”. `) + esc([w.roman, w.pron].filter(Boolean).join(" · ")) +
     `<br><em>${esc(w.ex)}${w.extr ? " (" + esc(w.extr) + ")" : ""}</em><div class="row left"><button class="btn" data-gsay="term">Listen</button><button class="btn" data-gsay="ex">Listen sentence</button></div><img id="gm-pic" class="pic-sm" alt="" hidden>`;
@@ -638,13 +670,39 @@ function showVT(v) { // switch between the three small tabs
   document.querySelectorAll("[data-vt]").forEach(b => b.classList.toggle("on", b.dataset.vt === v));
   renderVChips();
   const ready = VLV && VCL && $("#v-verbs").classList.contains("cm"); $("#vb-empty").hidden = !!ready; // verbs show only inside a class page
-  $("#vb-learn").hidden = !ready || v !== "learn"; $("#vb-flash").hidden = !ready || v !== "flash"; $("#vb-quiz").hidden = !ready || v !== "quiz";
+  $("#vb-learn").hidden = !ready || v !== "learn"; $("#vb-flash").hidden = !ready || v !== "flash"; $("#vb-quiz").hidden = !ready || v !== "quiz"; $("#vb-drill").hidden = !ready || v !== "drill";
   if (!ready) return; // nothing until a level and a class are picked
   if (v === "learn") renderVerbs();
   if (v === "flash") buildVF();
+  if (v === "drill") drNext();
   if (v === "quiz") { $("#vq-setup").hidden = false; $("#vq-play").hidden = true; $("#vq-end").hidden = true; }
 }
 document.querySelectorAll("[data-vt]").forEach(b => b.onclick = () => showVT(b.dataset.vt));
+
+/* ----- VERB DRILL: type the form of a verb in a given tense (Korean uses the polite form) ----- */
+let DR = null;
+const DR_NAME = { present: "present (now)", past: "past (before)", future: "future (later)", participle: "past participle" };
+const drNorm = s => String(s).replace(/\s+/g, "").toLowerCase();
+function drNext() {
+  const list = verbList(); if (!list.length) return;
+  const v = list[Math.floor(Math.random() * list.length)], t = TENSES[Math.floor(Math.random() * TENSES.length)];
+  DR = { v, t, done: false };
+  $("#dr-q").textContent = `Write the ${lang === "ko" ? "polite " : ""}${DR_NAME[t]} form of ${v.base}`;
+  $("#dr-hint").textContent = [v.meaning, vpron(v)].filter(Boolean).join(" · ");
+  $("#dr-in").value = ""; $("#dr-in").disabled = false; $("#dr-fb").textContent = "";
+  $("#dr-check").hidden = false; $("#dr-next").hidden = true; $("#dr-say").hidden = true; $("#dr-in").focus();
+}
+function drCheck() {
+  if (!DR || DR.done || !drNorm($("#dr-in").value)) return;
+  const answer = DR.v[DR.t], ok = drNorm($("#dr-in").value) === drNorm(answer);
+  DR.done = true; touch();
+  $("#dr-fb").textContent = ok ? `✓ Correct: ${answer}` : `✗ Not quite. The answer is: ${answer}`;
+  $("#dr-in").disabled = true; $("#dr-check").hidden = true; $("#dr-next").hidden = false; $("#dr-say").hidden = false;
+}
+$("#dr-check").onclick = drCheck;
+$("#dr-next").onclick = drNext;
+$("#dr-say").onclick = () => DR && say(DR.v[DR.t]);
+$("#dr-in").onkeydown = e => { if (e.key === "Enter") drCheck(); };
 
 /* Verbs: Learn */
 const verbCardHTML = v => `<article class="word vcard"><img class="pic" src="${esc(encodeURI(picBase(v)))}.png" data-n="${esc(picBase(v))}" data-i="0" onerror="picErr(this)" alt="${esc(v.base)}" loading="lazy"><h3>
